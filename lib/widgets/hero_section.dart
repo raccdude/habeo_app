@@ -19,7 +19,7 @@ class _HeroSection extends State<HeroSection> {
       < 18 => 'Good afternoon! 🌤️',
       < 21 => 'Good evening! 🌙',
       < 12 => 'Wrapping up today? ', // night
-      _ => 'Late session? Keep it light', // late night
+      _ => 'Late session?', // late night
     };
   }
 
