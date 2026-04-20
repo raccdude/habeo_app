@@ -17,7 +17,7 @@ class TaskCard extends StatelessWidget {
     };
   }
 
-  Color getStatusColor(String status) {
+  Color getStatusColor(String status) { // update later
     switch (status.toLowerCase()) {
       case 'ongoing':
         return const Color(0xFFEAE9FF);
@@ -28,7 +28,7 @@ class TaskCard extends StatelessWidget {
     }
   }
 
-  Color getTextColor(String status) {
+  Color getTextColor(String status) { // update later
     switch (status.toLowerCase()) {
       case 'ongoing':
         return const Color(0xFF6C63FF);
