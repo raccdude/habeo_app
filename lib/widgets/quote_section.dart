@@ -30,7 +30,6 @@ class QuoteSection extends StatelessWidget {
       "One task at a time. Finish it.",
       "Don’t wait for motivation. Create it.",
       "Growth feels uncomfortable for a reason.",
-      "Make today count.",
     ];
 
     final int index = DateTime.now().day % quotes.length;
