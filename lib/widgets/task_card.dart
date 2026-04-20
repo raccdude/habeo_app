@@ -9,16 +9,12 @@ class TaskCard extends StatelessWidget {
   const TaskCard({super.key, required this.task});
   
   Color getPriorityColor(String priority) {
-    switch (priority.toLowerCase()) {
-      case 'high':
-        return const Color(0xFFFF6B6B);
-      case 'medium':
-        return const Color(0xFFFFB347);
-      case 'low':
-        return const Color(0xFF52C97A);
-      default:
-        return Colors.grey;
-    }
+    return switch (priority.toLowerCase()) {
+       'high' => const Color(0xFFFF6B6B),
+       'medium' =>  const Color(0xFFFFB347),
+       'low' => const Color(0xFF52C97A),
+        _ => Colors.grey,
+    };
   }
 
   Color getStatusColor(String status) {
