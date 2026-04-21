@@ -13,8 +13,8 @@ class TasksSection extends StatefulWidget {
 class _TasksSectionState extends State<TasksSection> {
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.only(left: 15),
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -28,7 +28,7 @@ class _TasksSectionState extends State<TasksSection> {
                   color: Color(0xFF1E1B4B),
                 ),
               ),
-
+      
               Spacer(), 
               
               IconButton( // adjust edge
@@ -37,11 +37,11 @@ class _TasksSectionState extends State<TasksSection> {
                 onPressed:() {
                   // func
                 },
-
+      
               ),
             ],
           ),
-
+      
           Row(
             children: [
               SizedBox(
@@ -120,7 +120,7 @@ class _TasksSectionState extends State<TasksSection> {
               ),
             ],
           ),
-
+      
           Spacing(height: 12),  
           
           ListView.separated(
@@ -129,7 +129,7 @@ class _TasksSectionState extends State<TasksSection> {
             itemCount: taskManager.tasks.length,
             itemBuilder: (context, index) {
               final task = taskManager.tasks[index];
-
+      
               return TaskCard(task: task);
             }, 
             separatorBuilder:(context, index) {

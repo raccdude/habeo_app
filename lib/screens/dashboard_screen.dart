@@ -244,7 +244,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Spacing(height: 15),
               ProgressSection(),
               Spacing(height: 15),
-              ResumeSection(),
+              ResumeSection(), // only show if con is true
               Spacing(height: 15),
               TasksSection(),
               Spacing(height: 15), 
@@ -255,8 +255,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
       
       floatingActionButton: SizedBox( // c fba
-        height: 40,
-        width: 40, 
+        height: 50,
+        width: 50, 
         child: FloatingActionButton(
           shape: CircleBorder(),
           onPressed: () {

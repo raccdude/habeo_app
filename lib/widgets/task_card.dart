@@ -46,7 +46,6 @@ class TaskCard extends StatelessWidget {
         ? 'N/A'
         : DateFormat('MMM dd').format(task.dueDate!);
     
-    final taskStatus = task.status.isEmpty ? 'None' : task.status;
     final statusColor = getStatusColor(task.status);
     final textColor = getTextColor(task.status);
     
@@ -59,7 +58,7 @@ class TaskCard extends StatelessWidget {
       children: [
         Container(
           height: 80,
-          width: 330,
+          width: double.infinity,
           decoration: BoxDecoration(
             color: Theme.of(context).colorScheme.surface,
             borderRadius: BorderRadius.circular(24),
@@ -118,7 +117,7 @@ class TaskCard extends StatelessWidget {
                 
                   child: Center(
                     child: Text( // plch ongo / pend
-                      taskStatus,
+                      task.status,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
