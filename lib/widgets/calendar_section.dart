@@ -31,17 +31,26 @@ class _CalendarSectionState extends State<CalendarSection> {
         padding: const EdgeInsets.all(16),
         child: TableCalendar(
           calendarStyle: CalendarStyle(
-            defaultTextStyle: TextStyle(
-              fontSize: 14,
+            defaultTextStyle: TextStyle( // plcsh
+              fontSize: 14, // default
+              color: Theme.of(context).colorScheme.onSurface,
             ),
+      
             todayDecoration: BoxDecoration(
               color: Theme.of(context).colorScheme.primary,
               shape: BoxShape.circle,
             ),
+
             selectedDecoration: BoxDecoration(
               color: Color(0xFF9990ff),
               shape: BoxShape.circle,
             ),
+
+            markerDecoration: BoxDecoration(
+              color: Color(0xFFB8B5FF),
+              shape: BoxShape.circle,
+            ),
+
             outsideDaysVisible: false,
           ),
           
@@ -54,13 +63,13 @@ class _CalendarSectionState extends State<CalendarSection> {
               color: Color(0xFF1E1B4B),
             ),
           ),
-        
-          daysOfWeekStyle: DaysOfWeekStyle(
+          
+          daysOfWeekStyle: DaysOfWeekStyle( // plcsh
             weekdayStyle: TextStyle(
-              //color: Colors.deepPurpleAccent,
+              color: Theme.of(context).colorScheme.onSurface,
             ),
             weekendStyle: TextStyle(
-              //color: Colors.black,
+              color: Theme.of(context).colorScheme.onSurface,
             )
           ),
         
