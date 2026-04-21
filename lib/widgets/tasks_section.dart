@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/utils/spacing.dart';
 import 'package:habeo_app/utils/task_manager.dart';
 import 'package:habeo_app/widgets/task_card.dart';
 
 class TasksSection extends StatefulWidget {
-  const TasksSection({super.key});
+  final Function(Task) onTaskTap;
+  const TasksSection({super.key, required this.onTaskTap});
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
@@ -130,7 +132,10 @@ class _TasksSectionState extends State<TasksSection> {
             itemBuilder: (context, index) {
               final task = taskManager.tasks[index];
       
-              return TaskCard(task: task);
+              return TaskCard(
+                task: task,
+                onTap: () => widget.onTaskTap(task),
+                );
             }, 
             separatorBuilder:(context, index) {
               return Spacing(height: 10);

@@ -5,8 +5,9 @@ import 'package:intl/intl.dart';
 
 class TaskCard extends StatelessWidget {
   final Task task;
+  final VoidCallback onTap;
 
-  const TaskCard({super.key, required this.task});
+  const TaskCard({super.key, required this.task, required this.onTap});
   
   Color getPriorityColor(String priority) { // switch expre
     return switch (priority.toLowerCase()) {
@@ -53,10 +54,11 @@ class TaskCard extends StatelessWidget {
       //return task.status == selectedStatus;
     //}).toList();
     
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Container(
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        onTap: onTap,
+        child: Container(
           height: 80,
           width: double.infinity,
           decoration: BoxDecoration(
@@ -65,7 +67,7 @@ class TaskCard extends StatelessWidget {
             border: Border.all(
               color: Color(0xFFEAE9FF),
               width: 1.5,
-            )
+            ),
         
           ),
           child: Padding(
@@ -104,7 +106,7 @@ class TaskCard extends StatelessWidget {
                     ),
                   ],
                 ),
-
+              
                 Spacer(),
                 
                 Container(
@@ -130,7 +132,7 @@ class TaskCard extends StatelessWidget {
             ),
           ),
         ),
-      ],
+      ),
     );
   }
 }

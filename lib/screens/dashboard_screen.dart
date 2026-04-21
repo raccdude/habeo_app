@@ -155,7 +155,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   ), 
                 ),
               ),
-   
             ],
           ),
           actions: [
@@ -180,9 +179,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                 setState(() {
                   taskManager.addTask(Task(title, selectedPriority, dueDate, selectedStatus));
-                  
-                  closeDialog();
                 });
+                
+                closeDialog();
               },
               child: const Text('Add'),
             ),
@@ -191,7 +190,104 @@ class _DashboardScreenState extends State<DashboardScreen> {
       },
      );
   }
-   
+  
+  void showEditTaskDialog(Task task) {
+    taskController.text = task.title;
+    selectedPriority = task.priority;
+    dueDate = task.dueDate;
+    selectedStatus = task.status;
+
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Edit Task'),
+
+          content: Column(
+            children: [
+              TextField(
+                controller: taskController,
+                decoration: const InputDecoration(
+                  hintText: 'Enter task',
+                ),
+              ),
+
+              Spacing(height: 12),
+
+              DropdownMenu<String>(
+                initialSelection: selectedPriority,
+                onSelected: (value) {
+                  setState(() {
+                    selectedPriority = value!;
+                  });
+                },
+                dropdownMenuEntries: ['High', 'Medium', 'Low']
+                    .map((e) => DropdownMenuEntry(value: e, label: e))
+                    .toList(),
+              ),
+
+              Spacing(height: 12),
+
+              GestureDetector(
+                onTap: pickDate,
+                child: Container(
+                  width: double.infinity,
+                  decoration: BoxDecoration(
+                    color: Theme.of(context).colorScheme.surface,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    dueDate == null ? 'Select due date' : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}',
+                  )
+                ),
+              ),
+
+              Spacing(height: 12),
+
+              DropdownMenu(
+                initialSelection: selectedStatus,
+
+                onSelected: (value) {
+                  setState(() {
+                    selectedStatus = value!;
+                  });
+                },
+                dropdownMenuEntries: ['Ongoing', 'Pending']
+                    .map((value) => DropdownMenuEntry(
+                      value: value,
+                      label: value,
+                    ))
+                    .toList(),
+              ),
+            ],
+          ),
+
+          actions: [
+            TextButton(
+              onPressed:() {
+                closeDialog();
+              },
+              child: const Text('Cancel'),
+            ),
+
+            ElevatedButton(
+              onPressed:() {
+                task.title = taskController.text;
+                task.priority = selectedPriority;
+                task.dueDate = dueDate;
+                task.status = selectedStatus;
+
+                closeDialog();
+              },
+              child: const Text('Save'),
+            )
+
+          ]
+        );
+      },
+    );
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(  
@@ -246,7 +342,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Spacing(height: 15),
               ResumeSection(), // only show if con is true
               Spacing(height: 15),
-              TasksSection(),
+              TasksSection(
+                onTaskTap: (task) {
+                  showEditTaskDialog(task);
+                }
+              ),
               Spacing(height: 15), 
               StartFocusSession(),
               Spacing(height: 25),
