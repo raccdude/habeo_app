@@ -58,6 +58,7 @@ class TaskCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
+        borderRadius: BorderRadius.circular(24),
         child: Container(
           height: 80,
           width: double.infinity,

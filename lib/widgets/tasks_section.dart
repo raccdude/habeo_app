@@ -132,11 +132,56 @@ class _TasksSectionState extends State<TasksSection> {
             itemBuilder: (context, index) {
               final task = taskManager.tasks[index];
       
-              return TaskCard(
-                task: task,
-                onTap: () => widget.onTaskTap(task),
-                );
+              return Dismissible(
+                key: ValueKey(task),
+                direction: DismissDirection.horizontal,
+                onDismissed: (direction) {
+                  if (direction == DismissDirection.endToStart) {       
+                    taskManager.removeTask(task);
+                    taskManager.addToTrash(task);
+                  } else {
+                    taskManager.markTaskCompleted(task);
+                  }
+                },
+
+                background: Padding(
+                  padding: const EdgeInsets.all(14),
+                  child: Container(
+                    alignment: Alignment.centerRight,
+                    padding: EdgeInsets.symmetric(horizontal: 20),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFFFE5E5),
+                      borderRadius: BorderRadius.circular(24), 
+                    ),
+                    child: Icon(
+                      Icons.delete, 
+                      color: Colors.red
+                    ),
+                  ),
+                ),
+
+                secondaryBackground: Container(
+                  alignment: Alignment.centerRight,
+                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  decoration: BoxDecoration(
+                    color: Colors.green,
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                  child: Icon(
+                    Icons.check,
+                    color: Colors.white,
+                  )
+                ),
+
+                child: TaskCard(
+                  task: task,
+                  onTap: () => widget.onTaskTap(task),
+                ),
+              );
+              
+
             }, 
+
             separatorBuilder:(context, index) {
               return Spacing(height: 10);
             },
