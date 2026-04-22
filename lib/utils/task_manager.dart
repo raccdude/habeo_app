@@ -21,14 +21,9 @@ class TaskManager {
     tasks.add(task);
   }
 
-  // edit task
-
-  // is completed
-
-
+  void markTaskCompleted(Task task) {
+   task.status = 'Completed';
+  }
 }
 
 final taskManager = TaskManager();
-
-// TaskManager manager = TaskManager()
-// manager.addTask(Task(title: loc var))
