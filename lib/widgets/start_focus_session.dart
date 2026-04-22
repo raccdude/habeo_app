@@ -15,8 +15,9 @@ class StartFocusSession extends StatelessWidget {
       },
       borderRadius: BorderRadius.circular(24),
       child: Container(
-        height: 80,
-        width: 330,
+        margin: EdgeInsets.symmetric(horizontal: 20),
+        //height: 80,
+        width: double.infinity,
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
