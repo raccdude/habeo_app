@@ -6,13 +6,18 @@ import 'package:habeo_app/widgets/task_card.dart';
 
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
-  const TasksSection({super.key, required this.onTaskTap});
+  final String selectedStatus;
+  const TasksSection({super.key, required this.onTaskTap, this.selectedStatus});
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
 }
 
 class _TasksSectionState extends State<TasksSection> {
+  final filteredTasks = taskManager.tasks.where((task) {
+    return task.status == selectedStatus;
+  },);
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -37,7 +42,7 @@ class _TasksSectionState extends State<TasksSection> {
                 icon: const Icon(Icons.sort),
                 color: Theme.of(context).colorScheme.primary,
                 onPressed:() {
-                  // func
+                  // func sort logicc
                 },
       
               ),
@@ -52,7 +57,8 @@ class _TasksSectionState extends State<TasksSection> {
                 child: TextButton( // ONGOING
                   onPressed:() {
                     setState(() {
-                      //selectedStatus = 'Ongoing';
+                      final ongoingTasks = taskManager.tasks.where((task) => task.status == 'Ongoing');
+
                     });
                   },
                   style: TextButton.styleFrom(
@@ -136,7 +142,7 @@ class _TasksSectionState extends State<TasksSection> {
                 key: ValueKey(task),
                 direction: DismissDirection.horizontal,
                 onDismissed: (direction) {
-                  if (direction == DismissDirection.endToStart) {       
+                  if (direction == DismissDirection.startToEnd) {       
                     taskManager.removeTask(task);
                     taskManager.addToTrash(task);
                   } else {
@@ -144,42 +150,38 @@ class _TasksSectionState extends State<TasksSection> {
                   }
                 },
 
-                background: Padding(
-                  padding: const EdgeInsets.all(14),
-                  child: Container(
-                    alignment: Alignment.centerRight,
-                    padding: EdgeInsets.symmetric(horizontal: 20),
-                    decoration: BoxDecoration(
-                      color: Color(0xFFFFE5E5),
-                      borderRadius: BorderRadius.circular(24), 
-                    ),
-                    child: Icon(
-                      Icons.delete, 
-                      color: Colors.red
-                    ),
+                background: Container(
+                  alignment: Alignment.centerLeft,
+                  padding: EdgeInsets.only(left: 20),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFFFE5E5),
+                    borderRadius: BorderRadius.circular(24), 
+                  ),
+                  child: Icon(
+                    Icons.delete, 
+                    color: Colors.red,
                   ),
                 ),
 
                 secondaryBackground: Container(
                   alignment: Alignment.centerRight,
-                  padding: EdgeInsets.symmetric(horizontal: 20),
+                  padding: EdgeInsets.only(right: 20),
                   decoration: BoxDecoration(
-                    color: Colors.green,
+                    color: Color(0xFFE8F5E9),
                     borderRadius: BorderRadius.circular(24),
                   ),
                   child: Icon(
                     Icons.check,
-                    color: Colors.white,
+                    color: Colors.green,
+                    size: 30,
                   )
                 ),
 
                 child: TaskCard(
                   task: task,
-                  onTap: () => widget.onTaskTap(task),
+                  onTap: () => widget.onTaskTap(task), // ref wid since state, conv to stlf
                 ),
               );
-              
-
             }, 
 
             separatorBuilder:(context, index) {
