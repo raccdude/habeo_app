@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/screens/focus_session_screen.dart';
 
 class StartFocusSession extends StatelessWidget {
   const StartFocusSession({super.key});
@@ -7,12 +8,10 @@ class StartFocusSession extends StatelessWidget {
   Widget build(BuildContext context) {
     return InkWell(
       onTap:() {
-        /*
-        Navigator.push( // plsch
+        Navigator.push(
           context,
           MaterialPageRoute(builder: (context) => FocusSessionScreen(),)
         );
-        */
       },
       borderRadius: BorderRadius.circular(24),
       child: Container(
