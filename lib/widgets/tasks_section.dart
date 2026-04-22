@@ -140,7 +140,7 @@ class _TasksSectionState extends State<TasksSection> {
                     taskManager.removeTask(task);
                     taskManager.addToTrash(task);
                   } else {
-                    print("taskManager.markTaskCompleted(task);");  // NOTE: REMOVE THIS FROM PRINT, USED TO TEMPORARILY REMOVE THE ERROR
+                    taskManager.markTaskCompleted(task);  // NOTE: REMOVE THIS FROM PRINT, USED TO TEMPORARILY REMOVE THE ERROR
                   }
                 },
 
