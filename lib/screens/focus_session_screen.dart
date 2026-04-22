@@ -1,13 +1,10 @@
 import 'package:flutter/material.dart';
-<<<<<<< HEAD
-=======
 import '../controllers/task_selection_controller.dart';
 import '../controllers/timer_controller.dart';
 import '../models/task_model.dart';
 import './break_session_screen.dart';
 import '../screens/settings_screen.dart';
 import '../widgets/square.dart';
->>>>>>> sessions
 
 class FocusSessionScreen extends StatefulWidget {
   const FocusSessionScreen({super.key});
@@ -17,14 +14,6 @@ class FocusSessionScreen extends StatefulWidget {
 }
 
 class _FocusSessionScreenState extends State<FocusSessionScreen> {
-<<<<<<< HEAD
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(
-          'Focus Session',
-=======
   final timerCtrlr = TimerController.instance;
   final taskCtrlr = TaskSelectionController.instance;
 
@@ -340,14 +329,10 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               child: const Text("Settings"),
             ),
           ]
->>>>>>> sessions
         ),
       ),
     );
   }
-<<<<<<< HEAD
-}
-=======
 
   List<Widget> buildSection(String title, List<Task> tasks) {
     if (tasks.isEmpty) return [];
@@ -514,4 +499,3 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
   }
 }
 */
->>>>>>> sessions
