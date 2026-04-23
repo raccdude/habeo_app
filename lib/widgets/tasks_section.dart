@@ -6,20 +6,24 @@ import 'package:habeo_app/widgets/task_card.dart';
 
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
-  final String selectedStatus;
-  const TasksSection({super.key, required this.onTaskTap, this.selectedStatus});
+  const TasksSection({super.key, required this.onTaskTap, });
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
 }
 
 class _TasksSectionState extends State<TasksSection> {
-  final filteredTasks = taskManager.tasks.where((task) {
-    return task.status == selectedStatus;
-  },);
+  String selectedStatus = 'All';
 
   @override
   Widget build(BuildContext context) {
+    final filteredTasks = selectedStatus == 'All' 
+        ? taskManager.tasks 
+        : taskManager.tasks.where((task) => task.status == selectedStatus).toList();
+
+    debugPrint("Selected status: $selectedStatus"); // debug
+    debugPrint("Is empty: ${filteredTasks.isEmpty}"); // debug
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -42,7 +46,7 @@ class _TasksSectionState extends State<TasksSection> {
                 icon: const Icon(Icons.sort),
                 color: Theme.of(context).colorScheme.primary,
                 onPressed:() {
-                  // func sort logicc
+                  // func sort logic  
                 },
       
               ),
@@ -53,21 +57,40 @@ class _TasksSectionState extends State<TasksSection> {
             children: [
               SizedBox(
                 height: 30,
-                width: 95,
+                width: 40,
+                child: TextButton( // ALL
+                  onPressed:() {
+                    setState(() => selectedStatus = 'All');
+                  },
+                  style: TextButton.styleFrom(
+                    backgroundColor: const Color(0xFFEAE9FF),
+                    padding: EdgeInsets.all(5),
+                  ),
+                  child: const Text(
+                    'All',
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w400,
+                    )
+                    
+                  )
+                ),
+              ),
+
+              Spacing(width: 10),
+
+              SizedBox(
+                height: 30,
+                width: 80,
                 child: TextButton( // ONGOING
                   onPressed:() {
-                    setState(() {
-                      final ongoingTasks = taskManager.tasks.where((task) => task.status == 'Ongoing');
-
-                    });
+                    setState(() => selectedStatus = 'Ongoing');
                   },
                   style: TextButton.styleFrom(
                     backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 20, 
-                    ),
+                    padding: EdgeInsets.all(5),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Ongoing',
                     style: TextStyle(
                       fontSize: 14,
@@ -81,23 +104,23 @@ class _TasksSectionState extends State<TasksSection> {
           
               SizedBox(
                 height: 30,
-                width: 85,
+                width: 80,
                 child: TextButton( // PENDING
                   onPressed:() {
-                    // func
+                    setState(() => selectedStatus = 'Pending');
                   },
                   style: TextButton.styleFrom(
                     backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14,
-                    ),
+                    padding: EdgeInsets.all(5),
                   ),
-                  child: Text(
-                    'Pending',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                      ),
+                  child: Center(
+                    child: const Text(
+                      'Pending',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                        ),
+                    ),
                   ),
                 ),
               ),
@@ -109,15 +132,13 @@ class _TasksSectionState extends State<TasksSection> {
                 width: 100,
                 child: TextButton( // COMPLETED
                   onPressed:() {
-                    // func
+                    setState(() => selectedStatus = 'Completed');
                   },
                   style: TextButton.styleFrom(
                     backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 14,
-                    ),
+                    padding: EdgeInsets.all(5),
                   ),
-                  child: Text(
+                  child: const Text(
                     'Completed',
                     style: TextStyle(
                       fontSize: 14,
@@ -129,25 +150,49 @@ class _TasksSectionState extends State<TasksSection> {
             ],
           ),
       
-          Spacing(height: 12),  
+          Spacing(height: 12),  // after build
           
-          ListView.separated(
+          if (filteredTasks.isEmpty)
+            const Center(
+              child: Padding(
+                padding: EdgeInsets.symmetric(vertical: 10),
+                child: Text(
+                  'No tasks yet',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            )
+          else
+            ListView.separated(
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
-            itemCount: taskManager.tasks.length,
+            itemCount: filteredTasks.length,
             itemBuilder: (context, index) {
-              final task = taskManager.tasks[index];
-      
+              final task = filteredTasks[index];
+             
               return Dismissible(
                 key: ValueKey(task),
                 direction: DismissDirection.horizontal,
+                  confirmDismiss: (direction) async {
+                    if (direction == DismissDirection.endToStart) {
+                      setState(() {
+                        taskManager.markTaskCompleted(task);
+                      });
+                      return false; 
+                    }
+
+                    return true; 
+                  },
                 onDismissed: (direction) {
-                  if (direction == DismissDirection.startToEnd) {       
-                    taskManager.removeTask(task);
-                    taskManager.addToTrash(task);
-                  } else {
-                    taskManager.markTaskCompleted(task);  // NOTE: REMOVE THIS FROM PRINT, USED TO TEMPORARILY REMOVE THE ERROR
-                  }
+                  setState(() {
+                    if (direction == DismissDirection.startToEnd) {       
+                      taskManager.removeTask(task);
+                      taskManager.addToTrash(task);
+                    }
+                  });         
                 },
 
                 background: Container(
@@ -176,7 +221,7 @@ class _TasksSectionState extends State<TasksSection> {
                     size: 30,
                   )
                 ),
-
+                
                 child: TaskCard(
                   task: task,
                   onTap: () => widget.onTaskTap(task), // ref wid since state, conv to stlf
@@ -184,9 +229,7 @@ class _TasksSectionState extends State<TasksSection> {
               );
             }, 
 
-            separatorBuilder:(context, index) {
-              return Spacing(height: 10);
-            },
+            separatorBuilder:(context, index) => Spacing(height: 12),
           ),
         ],
       ),

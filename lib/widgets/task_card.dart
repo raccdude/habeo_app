@@ -50,10 +50,6 @@ class TaskCard extends StatelessWidget {
     final statusColor = getStatusColor(task.status);
     final textColor = getTextColor(task.status);
     
-    //final filteredTasks = taskManager.tasks.where((task) {
-      //return task.status == selectedStatus;
-    //}).toList();
-    
     return Material(
       color: Colors.transparent,
       child: InkWell(
