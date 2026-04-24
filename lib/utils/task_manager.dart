@@ -16,6 +16,11 @@ class TaskManager {
     tasks.remove(task);
   }
 
+  void deleteTask(Task task) {
+    trash.add(task);
+    tasks.remove(task);
+  }
+
   void restoreTask(Task task) {
     trash.remove(task);
     tasks.add(task);

@@ -22,6 +22,7 @@ class _TasksSectionState extends State<TasksSection> {
         ? taskManager.tasks 
         : taskManager.tasks.where((task) => task.status == selectedStatus).toList();
 
+    debugPrint('Trash: ${taskManager.trash.length}');
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -40,7 +41,7 @@ class _TasksSectionState extends State<TasksSection> {
       
               Spacer(), 
               
-              IconButton( // adjust edge
+              IconButton( 
                 icon: const Icon(Icons.sort),
                 color: Theme.of(context).colorScheme.primary,
                 onPressed:() {
@@ -187,9 +188,8 @@ class _TasksSectionState extends State<TasksSection> {
                 },
                 onDismissed: (direction) {
                   setState(() {
-                    if (direction == DismissDirection.startToEnd) {       
-                      taskManager.removeTask(task);
-                      taskManager.addToTrash(task);
+                    if (direction == DismissDirection.startToEnd) {  
+                      taskManager.deleteTask(task);    
                       widget.onUpdate();
                     }
                   });         
