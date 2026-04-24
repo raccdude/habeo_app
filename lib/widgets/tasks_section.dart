@@ -165,13 +165,23 @@ class _TasksSectionState extends State<TasksSection> {
               ),
             )
           else
-            ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: filteredTasks.length,
-            itemBuilder: (context, index) {
-              final task = filteredTasks[index];
-             
+            ReorderableListView.builder(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: filteredTasks.length,
+
+              onReorder: (oldIndex, newIndex) {
+                setState(() {
+                  if (newIndex > oldIndex) newIndex--;
+
+                  final task = taskManager.tasks.removeAt(oldIndex);
+                  taskManager.tasks.insert(newIndex, task);
+                });
+              },
+
+              itemBuilder: (context, index) {
+                final task = filteredTasks[index];
+                
               return Dismissible(
                 key: ValueKey(task),
                 direction: DismissDirection.horizontal,
@@ -222,14 +232,15 @@ class _TasksSectionState extends State<TasksSection> {
                   )
                 ),
                 
-                child: TaskCard(
-                  task: task,
-                  onTap: () => widget.onTaskTap(task), // ref wid since state, conv to stlf
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: TaskCard(
+                    task: task,
+                    onTap: () => widget.onTaskTap(task), // ref wid since state, conv to stlf
+                  ),
                 ),
               );
             }, 
-
-            separatorBuilder:(context, index) => Spacing(height: 12),
           ),
         ],
       ),
