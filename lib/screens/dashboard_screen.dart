@@ -5,7 +5,7 @@ import 'package:habeo_app/widgets/calendar_section.dart';
 import 'package:habeo_app/widgets/hero_section.dart';
 import 'package:habeo_app/widgets/progress_section.dart';
 import 'package:habeo_app/widgets/quote_section.dart';
-import 'package:habeo_app/widgets/resume_section.dart';
+import 'package:habeo_app/widgets/resume_session.dart';
 import 'package:habeo_app/widgets/start_focus_session.dart';
 import 'package:habeo_app/widgets/tasks_section.dart';
 import 'package:habeo_app/utils/spacing.dart';
@@ -344,7 +344,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               Spacing(height: 15),
               ProgressSection(),
               Spacing(height: 15),
-              ResumeSection(), // only show if con is true
+              ResumeSession(), // only show if con is true
               Spacing(height: 15),
               TasksSection(
                 onTaskTap: (task) {
@@ -352,9 +352,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 },
                 onUpdate: refreshUI,
               ),
-              Spacing(height: 15), 
+              Spacing(height: 5), 
               StartFocusSession(),
-              Spacing(height: 25),
+              Spacing(height: 30),
             ],
           ),
         ),
