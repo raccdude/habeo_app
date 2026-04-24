@@ -6,7 +6,8 @@ import 'package:habeo_app/widgets/task_card.dart';
 
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
-  const TasksSection({super.key, required this.onTaskTap, });
+  final VoidCallback onUpdate;
+  const TasksSection({super.key, required this.onTaskTap, required this.onUpdate, });
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
@@ -20,9 +21,6 @@ class _TasksSectionState extends State<TasksSection> {
     final filteredTasks = selectedStatus == 'All' 
         ? taskManager.tasks 
         : taskManager.tasks.where((task) => task.status == selectedStatus).toList();
-
-    debugPrint("Selected status: $selectedStatus"); // debug
-    debugPrint("Is empty: ${filteredTasks.isEmpty}"); // debug
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -77,7 +75,7 @@ class _TasksSectionState extends State<TasksSection> {
                 ),
               ),
 
-              Spacing(width: 10),
+              Spacing(width: 12),
 
               SizedBox(
                 height: 30,
@@ -100,7 +98,7 @@ class _TasksSectionState extends State<TasksSection> {
                 ),
               ),
           
-              Spacing(width: 10),
+              Spacing(width: 12),
           
               SizedBox(
                 height: 30,
@@ -125,7 +123,7 @@ class _TasksSectionState extends State<TasksSection> {
                 ),
               ),
           
-              Spacing(width: 10),
+              Spacing(width: 12),
           
               SizedBox(
                 height: 30,
@@ -180,7 +178,8 @@ class _TasksSectionState extends State<TasksSection> {
                   if (direction == DismissDirection.endToStart) {
                     setState(() {
                       taskManager.markTaskCompleted(task);
-                    });
+                       widget.onUpdate();
+                    });             
                     return false; 
                   }
 
@@ -191,6 +190,7 @@ class _TasksSectionState extends State<TasksSection> {
                     if (direction == DismissDirection.startToEnd) {       
                       taskManager.removeTask(task);
                       taskManager.addToTrash(task);
+                      widget.onUpdate();
                     }
                   });         
                 },

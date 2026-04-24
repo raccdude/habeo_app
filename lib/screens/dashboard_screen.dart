@@ -53,6 +53,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
     resetTaskInputs();
   }
 
+  void refreshUI() {
+    setState(() {});
+  }
+
   @override
   void dispose() {
     taskController.dispose();
@@ -345,7 +349,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               TasksSection(
                 onTaskTap: (task) {
                   showEditTaskDialog(task);
-                }
+                },
+                onUpdate: refreshUI,
               ),
               Spacing(height: 15), 
               StartFocusSession(),

@@ -10,9 +10,6 @@ class ProgressSection extends StatefulWidget {
 }
 
 class _ProgressSection extends State<ProgressSection> {
-  final total = taskManager.tasks.length;
-  final completed = taskManager.tasks.where((task) => task.status == 'Completed',).length; 
-  
   double getProgress(int completed, int total) {
     if (total == 0) return 0;
 
@@ -21,9 +18,11 @@ class _ProgressSection extends State<ProgressSection> {
 
   @override
   Widget build(BuildContext context) {
+    final completed = taskManager.tasks.where((task) => task.status == 'Completed').length; 
+    final total = taskManager.tasks.length;
     final progress = getProgress(completed, total);
-
-    return Container(
+  
+    return Container( // expanded to maximize resume section screen pop up
       height: 110,
       width: 330,
       decoration: BoxDecoration(
@@ -51,7 +50,7 @@ class _ProgressSection extends State<ProgressSection> {
                 ),
 
                 Spacer(),
-
+                
                 Text( // interpolation
                   '$completed/$total tasks',
                   style: TextStyle(
