@@ -19,8 +19,8 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController taskController = TextEditingController();
-  String selectedPriority = 'Medium';
   DateTime? dueDate;
+  String selectedPriority = 'Medium';
   String selectedStatus = 'Ongoing';
 
   Future<void> pickDate() async {
@@ -76,6 +76,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
 
               Spacing(height: 12),
+              
+              GestureDetector(
+                onTap: pickDate,
+                child: Container(
+                  width: double.infinity,
+                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                  decoration: BoxDecoration(
+                    color: Color(0xFFEAE9FF),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    dueDate == null
+                        ? 'Select due date'
+                        : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}'
+                  ),
+                ),
+              ),
+
+              Spacing(height: 12),
 
               Center(
                 child: DropdownMenu<String>(
@@ -103,25 +122,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       borderSide: BorderSide.none,
                     ),
                   ), 
-                ),
-              ),
-              
-              Spacing(height: 12),
-
-              GestureDetector(
-                onTap: pickDate,
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: Color(0xFFEAE9FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    dueDate == null
-                        ? 'Select due date'
-                        : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}'
-                  ),
                 ),
               ),
 
@@ -157,6 +157,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               ),
             ],
           ),
+
           actions: [
             TextButton(
               onPressed:() {

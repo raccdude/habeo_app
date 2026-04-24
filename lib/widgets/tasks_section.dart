@@ -176,16 +176,16 @@ class _TasksSectionState extends State<TasksSection> {
               return Dismissible(
                 key: ValueKey(task),
                 direction: DismissDirection.horizontal,
-                  confirmDismiss: (direction) async {
-                    if (direction == DismissDirection.endToStart) {
-                      setState(() {
-                        taskManager.markTaskCompleted(task);
-                      });
-                      return false; 
-                    }
+                confirmDismiss: (direction) async {
+                  if (direction == DismissDirection.endToStart) {
+                    setState(() {
+                      taskManager.markTaskCompleted(task);
+                    });
+                    return false; 
+                  }
 
-                    return true; 
-                  },
+                  return true; 
+                },
                 onDismissed: (direction) {
                   setState(() {
                     if (direction == DismissDirection.startToEnd) {       
