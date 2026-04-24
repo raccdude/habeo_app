@@ -8,14 +8,6 @@ class TaskManager {
     tasks.add(task);
   }
 
-  void addToTrash(Task task) {
-    trash.add(task);
-  }
-
-  void removeTask(Task task) {
-    tasks.remove(task);
-  }
-
   void deleteTask(Task task) {
     trash.add(task);
     tasks.remove(task);
