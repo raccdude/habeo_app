@@ -172,6 +172,9 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
     
     return Scaffold(
       backgroundColor: Color(0xFFF7F6FF),
+      appBar: AppBar( // for debugging only, ill be using this for a while
+        title: const Text('Focus Session'), 
+      ),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
