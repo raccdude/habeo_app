@@ -171,21 +171,25 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
 
             ElevatedButton(
-              onPressed:() {
+              onPressed:() async {
+                String id = DateTime.now().toString();
                 String title = taskController.text;
+                DateTime createdAt = DateTime.now();
 
-                if (
-                  title.trim().isEmpty || 
-                  selectedPriority.trim().isEmpty || 
-                  dueDate == null ||
-                  selectedStatus.trim().isEmpty) {
-                  return;
-                }
+                if (taskController.text.trim().isEmpty) return;
 
-                setState(() {
-                  taskManager.addTask(Task(title, selectedPriority, dueDate, selectedStatus));
-                });
+                final task = Task(
+                  id: id,
+                  title: title,
+                  dueDate: dueDate,
+                  priority: selectedPriority,
+                  status: selectedStatus,
+                  createdAt: createdAt,
+                );
                 
+                await taskManager.addTask(task);
+
+                setState(() {});
                 closeDialog();
               },
               child: const Text('Add'),
@@ -276,11 +280,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
             ),
 
             ElevatedButton(
-              onPressed:() {
+              onPressed:() async {
                 task.title = taskController.text;
                 task.priority = selectedPriority;
                 task.dueDate = dueDate;
                 task.status = selectedStatus;
+
+                await task.save();
 
                 closeDialog();
               },

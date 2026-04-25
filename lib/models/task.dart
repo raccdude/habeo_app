@@ -1,15 +1,33 @@
-class Task {
+import 'package:hive/hive.dart';
+
+part 'task.g.dart';
+
+@HiveType(typeId: 0)
+class Task extends HiveObject {
+  @HiveField(0)
+  final String id;
+  
+  @HiveField(1)
   String title;
-  String priority; 
+  
+  @HiveField(2)
   DateTime? dueDate;
+  
+  @HiveField(3)
+  String priority;   
+
+  @HiveField(4)
   String status;
 
-  // add id
-
-  Task(
-    this.title, 
-    this.priority, 
+  @HiveField(5)
+  DateTime createdAt;
+  
+  Task({
+    required this.id,
+    required this.title, 
+    required this.priority, 
     this.dueDate,
-    this.status,
-  );
+    required this.status,
+    required this.createdAt
+  });
 }
