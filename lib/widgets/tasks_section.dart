@@ -21,7 +21,8 @@ class _TasksSectionState extends State<TasksSection> {
     final filteredTasks = selectedStatus == 'All' 
         ? taskManager.tasks 
         : taskManager.tasks.where((task) => task.status == selectedStatus).toList();
-
+    
+    debugPrint('Tasks: ${taskManager.tasks.length}');
     debugPrint('Trash: ${taskManager.trash.length}');
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -183,26 +184,22 @@ class _TasksSectionState extends State<TasksSection> {
                 final task = filteredTasks[index];
                 
               return Dismissible(
-                key: ValueKey(task),
+                key: ValueKey(task.id),
                 direction: DismissDirection.horizontal,
                 confirmDismiss: (direction) async {
                   if (direction == DismissDirection.endToStart) {
-                    setState(() {
-                      taskManager.markTaskCompleted(task);
-                       widget.onUpdate();
-                    });             
+                    await taskManager.markTaskCompleted(task);
+                    widget.onUpdate();               
                     return false; 
                   }
-
                   return true; 
                 },
-                onDismissed: (direction) {
-                  setState(() {
-                    if (direction == DismissDirection.startToEnd) {  
-                      taskManager.deleteTask(task);    
-                      widget.onUpdate();
-                    }
-                  });         
+
+                onDismissed: (direction) async {
+                  if (direction == DismissDirection.startToEnd) {  
+                    await taskManager.moveToTrash(task);    
+                    widget.onUpdate();
+                  }
                 },
 
                 background: Container(
