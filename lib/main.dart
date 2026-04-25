@@ -1,6 +1,20 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/screens/home_screen.dart';
-void main() {
+import 'package:hive_flutter/hive_flutter.dart';
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  await Hive.initFlutter();
+  Hive.registerAdapter(TaskAdapter());
+
+  await Hive.openBox<Task>('tasksBox');
+  await Hive.openBox<Task>('trashBox');
+
+  // tempo debug remove after testing
+  //await tasksBox.clear();
+  //await trashBox.clear();
+  
   runApp(const HabeoApp());
 }
 
