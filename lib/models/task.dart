@@ -1,8 +1,16 @@
+enum PriorityLabel {high, medium, low}
+enum TaskStatus {pending, ongoing, completed}
+
+String formatEnum(Enum value) {
+  final name = value.name;
+  return name[0].toUpperCase() + name.substring(1);
+}
+
 class Task {
   String title;
-  String priority; 
+  PriorityLabel priority; 
   DateTime? dueDate;
-  String status;
+  TaskStatus status;
 
 
   // bool isCompleted;

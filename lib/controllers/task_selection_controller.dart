@@ -1,46 +1,40 @@
 import 'package:flutter/material.dart';
-import '../models/task_model.dart';
+import 'package:habeo_app/models/task.dart';
+import 'package:habeo_app/utils/task_manager.dart';
 
 class TaskSelectionController extends ChangeNotifier {
   static final instance = TaskSelectionController._internal();
   TaskSelectionController._internal();
 
-  final List<Task> _tasks = [];
-  List<Task> get tasks => List.unmodifiable(_tasks);
+  final List<Task> _selectedTasks = [];
+  List<Task> get tasks => List.unmodifiable(_selectedTasks);
 
   Task? get currentTask {
-    try {
-      return _tasks.firstWhere((t) => t.status == TaskStatus.pending);
-    } catch (_) {
-      return null;
+    for (final t in _selectedTasks) {
+      if (t.status == TaskStatus.pending) return t;
     }
+    return null;
   }
 
-  void setTasks(List<String> titles) {
-    _tasks
+  void setTasks(List<Task> newTasks) {
+    _selectedTasks
       ..clear()
-      ..addAll(titles.map((t) => Task(t)));
+      ..addAll(newTasks);
+    
+    for (final task in _selectedTasks) {
+      task.status = TaskStatus.pending;
+    }
 
     notifyListeners();
   }
 
   void completeTask(Task task) {
-    task.status = TaskStatus.completed;
-    notifyListeners();
-  }
-
-  void cancelTask(Task task) {
-    task.status = TaskStatus.cancelled;
-    notifyListeners();
-  }
-
-  void undoTask(Task task) {
-    task.status = TaskStatus.pending;
+    taskManager.markCompleted(task);
     notifyListeners();
   }
 
   void clearTasks() {
-    _tasks.clear();
+    _selectedTasks.clear();
     notifyListeners();
   }
 }

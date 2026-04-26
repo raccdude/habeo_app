@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../controllers/timer_controller.dart';
+import 'package:habeo_app/controllers/timer_controller.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});

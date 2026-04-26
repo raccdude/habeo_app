@@ -5,39 +5,32 @@ import 'package:intl/intl.dart';
 
 class TaskCard extends StatelessWidget {
   final Task task;
-  final VoidCallback onTap;
+  final VoidCallback? onTap;
 
   const TaskCard({super.key, required this.task, required this.onTap});
   
-  Color getPriorityColor(String priority) { // switch expre
-    return switch (priority.toLowerCase()) {
-       'high' => const Color(0xFFFF6B6B),
-       'medium' =>  const Color(0xFFFFB347),
-       'low' => const Color(0xFF52C97A),
-        _ => Colors.grey,
+  Color getPriorityColor(PriorityLabel priority) { // switch expre
+    return switch (priority) {
+       PriorityLabel.high => const Color(0xFFFF6B6B),
+       PriorityLabel.medium =>  const Color(0xFFFFB347),
+       PriorityLabel.low => const Color(0xFF52C97A), 
     };
   }
 
-  Color getStatusColor(String status) { // update later 
-    switch (status.toLowerCase()) { // switch state
-      case 'ongoing':
-        return const Color(0xFFEAE9FF);
-      case 'pending':
-        return const Color(0xFFFDF5E8);
-      default:
-        return Color(0xFFEAE9FF);
-    }
+  Color getStatusColor(TaskStatus status) { // update later 
+    return switch (status) { // switch state
+      TaskStatus.pending => const Color(0xFFFDF5E8),
+      TaskStatus.ongoing => const Color(0xFFEAE9FF),
+      TaskStatus.completed => Color(0xFFEAE9FF),
+    };
   }
 
-  Color getTextColor(String status) { // update later
-    switch (status.toLowerCase()) {
-      case 'ongoing':
-        return const Color(0xFF6C63FF);
-      case 'pending':
-        return const Color(0xFFC7932B);
-      default:
-        return Color(0xFF6C63FF);
-    }
+  Color getTextColor(TaskStatus status) { // update later
+    return switch (status) {
+      TaskStatus.pending => const Color(0xFFC7932B),
+      TaskStatus.ongoing => const Color(0xFF6C63FF),
+      TaskStatus.completed => Color(0xFF6C63FF),
+    };
   }
 
   @override
@@ -100,7 +93,7 @@ class TaskCard extends StatelessWidget {
                       ),
                     ),
                     Text( 
-                      'Due $formattedDate • ${task.priority}', // interpolation
+                      'Due $formattedDate • ${formatEnum(task.priority)}', // interpolation
                       style: TextStyle(
                         fontSize: 12,
                       ),
@@ -111,7 +104,7 @@ class TaskCard extends StatelessWidget {
                 Spacer(),
                 
                 Container(
-                  height: 22,
+                  height: 22, 
                   width: 65,  
                   decoration: BoxDecoration(
                     color: statusColor,
@@ -120,7 +113,7 @@ class TaskCard extends StatelessWidget {
                 
                   child: Center(
                     child: Text( // plch ongo / pend
-                      task.status,
+                      formatEnum(task.status),
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w500,

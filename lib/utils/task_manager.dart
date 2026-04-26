@@ -10,6 +10,7 @@ class TaskManager {
 
   void addToTrash(Task task) {
     trash.add(task);
+    tasks.remove(task);
   }
 
   void removeTask(Task task) {
@@ -19,6 +20,24 @@ class TaskManager {
   void restoreTask(Task task) {
     trash.remove(task);
     tasks.add(task);
+  }
+
+  void markCompleted(Task task) {
+    task.status = TaskStatus.completed;
+  }
+
+  void markOngoing(Task task) {
+    task.status = TaskStatus.ongoing;
+  }
+
+  void markPending(Task task) {
+    task.status = TaskStatus.pending;
+  }
+
+  void updateTaskName(Task task, {String? title}) {
+    if (title != null) {
+      task.title = title;
+    }
   }
 
   // edit task
