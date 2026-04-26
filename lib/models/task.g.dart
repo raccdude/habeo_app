@@ -19,9 +19,9 @@ class TaskAdapter extends TypeAdapter<Task> {
     return Task(
       id: fields[0] as String,
       title: fields[1] as String,
-      priority: fields[3] as String,
+      priority: fields[3] as PriorityLabel,
       dueDate: fields[2] as DateTime?,
-      status: fields[4] as String,
+      status: fields[4] as TaskStatus,
       createdAt: fields[5] as DateTime,
     );
   }
