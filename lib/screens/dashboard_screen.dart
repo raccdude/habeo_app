@@ -19,9 +19,9 @@ class DashboardScreen extends StatefulWidget {
 
 class _DashboardScreenState extends State<DashboardScreen> {
   final TextEditingController taskController = TextEditingController();
+  PriorityLabel selectedPriority = PriorityLabel.medium;
   DateTime? dueDate;
-  String selectedPriority = 'Medium';
-  String selectedStatus = 'Ongoing';
+  TaskStatus selectedStatus = TaskStatus.ongoing;
 
   Future<void> pickDate() async {
     DateTime? picked = await showDatePicker(
@@ -42,9 +42,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
     taskController.clear();
 
     setState(() {
-      selectedPriority = 'Medium';
+      selectedPriority = PriorityLabel.medium;
       dueDate = null;
-      selectedStatus = 'Ongoing';
+      selectedStatus = TaskStatus.ongoing;
     });
   }
 
@@ -70,54 +70,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return AlertDialog(
           title: const Text('Add Task'),
 
-          content: Column(
-            children: [
-              TextField(
-                controller: taskController,
-                decoration: const InputDecoration(
-                  hintText: 'Enter task:',
-                ),
-              ),
-
-              Spacing(height: 12),
-              
-              GestureDetector(
-                onTap: pickDate,
-                child: Container(
-                  width: double.infinity,
-                  padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                  decoration: BoxDecoration(
-                    color: Color(0xFFEAE9FF),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(
-                    dueDate == null
-                        ? 'Select due date'
-                        : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}'
+          content: SingleChildScrollView(   // NOTE: Used to remove the "BOTTOM OVERFLOWED BY XX PIXELS" when typing the task title
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  controller: taskController,
+                  decoration: const InputDecoration(
+                    hintText: 'Enter task:',
                   ),
                 ),
-              ),
 
-              Spacing(height: 12),
+                Spacing(height: 12),
 
-              Center(
-                child: DropdownMenu<String>(
-                  initialSelection: selectedPriority,
-                
-                  onSelected: (value) {
-                    setState(() {
-                      selectedPriority = value!;
-                    }); 
-                  },
-                
-                  dropdownMenuEntries: ['High', 'Medium', 'Low']
-                      .map((value) => DropdownMenuEntry(
-                            value: value,
-                            label: value,
-                          ))
-                      .toList(),
-                              
-                  inputDecorationTheme: InputDecorationTheme(
+                Center(
+                  child: DropdownMenu<PriorityLabel >(
+                    inputDecorationTheme: InputDecorationTheme(
                     filled: true,
                     fillColor: Color(0xFFEAE9FF),
                               
@@ -126,40 +94,75 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       borderSide: BorderSide.none,
                     ),
                   ), 
-                ),
-              ),
 
-              Spacing(height: 12),
-
-              Center(
-                child: DropdownMenu<String>(
-                  initialSelection: selectedStatus,
-                
-                  onSelected: (value) {
-                    setState(() {
-                      selectedStatus = value!;
-                    }); 
-                  },
-                
-                  dropdownMenuEntries: ['Ongoing', 'Pending']
-                      .map((value) => DropdownMenuEntry(
-                            value: value,
-                            label: value,
-                          ))
-                      .toList(),
-                              
-                  inputDecorationTheme: InputDecorationTheme(
-                    filled: true,
-                    fillColor: Color(0xFFEAE9FF),
-                              
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                    initialSelection: selectedPriority,
+                  
+                    onSelected: (value) {
+                      setState(() {
+                        selectedPriority = value!;
+                      }); 
+                    },
+                  
+                    dropdownMenuEntries: PriorityLabel.values.map((value) {
+                      return DropdownMenuEntry(   
+                          value: value,
+                          label: formatEnum(value),
+                        );
+                      }).toList(),
                     ),
-                  ), 
                 ),
-              ),
-            ],
+                
+                Spacing(height: 12),
+
+                GestureDetector(
+                  onTap: pickDate,
+                  child: Container(
+                    width: double.infinity,
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                    decoration: BoxDecoration(
+                      color: Color(0xFFEAE9FF),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Text(
+                      dueDate == null
+                          ? 'Select due date'
+                          : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}'
+                    ),
+                  ),
+                ),
+
+                Spacing(height: 12),
+
+                Center(
+                  child: DropdownMenu<TaskStatus>(
+                    initialSelection: selectedStatus,
+                  
+                    onSelected: (value) {
+                      setState(() {
+                        selectedStatus = value!;
+                      }); 
+                    },
+                  
+                    dropdownMenuEntries: TaskStatus.values.map((value) {
+                      return DropdownMenuEntry(
+                              value: value,
+                              label: formatEnum(value),
+                            );
+                          }).toList(),
+                                              
+                    inputDecorationTheme: InputDecorationTheme(
+                      filled: true,
+                      fillColor: Color(0xFFEAE9FF),
+                                
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
+                    ), 
+                  ),
+                ),
+              ],
+            ), 
           ),
 
           actions: [
@@ -197,7 +200,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
           ],
         );
       },
-     );
+    );
   }
   
   void showEditTaskDialog(Task task) {
@@ -223,16 +226,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               Spacing(height: 12),
 
-              DropdownMenu<String>(
+              DropdownMenu<PriorityLabel>(
                 initialSelection: selectedPriority,
                 onSelected: (value) {
                   setState(() {
                     selectedPriority = value!;
                   });
                 },
-                dropdownMenuEntries: ['High', 'Medium', 'Low']
-                    .map((e) => DropdownMenuEntry(value: e, label: e))
-                    .toList(),
+                dropdownMenuEntries: PriorityLabel.values.map((e) {
+                  return DropdownMenuEntry(value: e, label: formatEnum(e));
+                }).toList(),
               ),
 
               Spacing(height: 12),
@@ -253,7 +256,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
               Spacing(height: 12),
 
-              DropdownMenu(
+              DropdownMenu<TaskStatus>(
                 initialSelection: selectedStatus,
 
                 onSelected: (value) {
@@ -261,14 +264,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     selectedStatus = value!;
                   });
                 },
-                dropdownMenuEntries: ['Ongoing', 'Pending']
-                    .map((value) => DropdownMenuEntry(
-                      value: value,
-                      label: value,
-                    ))
-                    .toList(),
+                dropdownMenuEntries: TaskStatus.values.map((value) {
+                  return DropdownMenuEntry(
+                    value: value,
+                    label: formatEnum(value),
+                    );
+                }).toList(),
               ),
-            ],
+            ], 
           ),
 
           actions: [

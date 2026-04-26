@@ -30,7 +30,7 @@ class TaskManager {
   }
 
   Future<void> markTaskCompleted(Task task) async {
-   task.status = 'Completed';
+   task.status = TaskStatus.completed;
    await task.save();
   }
 }

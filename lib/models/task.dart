@@ -2,6 +2,14 @@ import 'package:hive/hive.dart';
 
 part 'task.g.dart';
 
+enum PriorityLabel {high, medium, low}
+enum TaskStatus {pending, ongoing, completed}
+
+String formatEnum(Enum value) {
+  final name = value.name;
+  return name[0].toUpperCase() + name.substring(1);
+}
+
 @HiveType(typeId: 0)
 class Task extends HiveObject {
   @HiveField(0)
@@ -9,15 +17,9 @@ class Task extends HiveObject {
   
   @HiveField(1)
   String title;
-  
-  @HiveField(2)
+  PriorityLabel priority; 
   DateTime? dueDate;
-  
-  @HiveField(3)
-  String priority;   
-
-  @HiveField(4)
-  String status;
+  TaskStatus status;
 
   @HiveField(5)
   DateTime createdAt;

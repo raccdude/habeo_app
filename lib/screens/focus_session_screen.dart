@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
-import '../controllers/task_selection_controller.dart';
-import '../controllers/timer_controller.dart';
-import '../models/task_model.dart';
-import './break_session_screen.dart';
-import '../screens/settings_screen.dart';
-import '../widgets/square.dart';
+import 'package:habeo_app/controllers/task_selection_controller.dart';
+import 'package:habeo_app/controllers/timer_controller.dart';
+import 'package:habeo_app/screens/break_session_screen.dart';
+import 'package:habeo_app/utils/spacing.dart';
+import 'package:habeo_app/utils/task_manager.dart';
+import 'package:habeo_app/widgets/task_card.dart';
+import 'package:habeo_app/models/task.dart';
 
 class FocusSessionScreen extends StatefulWidget {
   const FocusSessionScreen({super.key});
@@ -19,17 +20,11 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
 
   bool sessionStarted = false;
 
-  // -- TEMPORARY TASK LIST --------
-  final List<String> tempTasks = ['Review Mathematics', 'Practice Speech', 'Research Assignment', 'Advance Study', 'Take A Dump'];
-  final TextEditingController taskInput = TextEditingController();
-  // --------------------------------
-
   @override
   void initState() {
     super.initState();
 
     timerCtrlr.resetFocus();
-    taskCtrlr.clearTasks(); 
   }
 
   void start() {
@@ -37,7 +32,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
       sessionStarted = true;
     });
 
-    timerCtrlr.startTimer(()=>setState(() {}), onFinish);
+    timerCtrlr.startTimer(() => setState(() {}), onFinish);
   }
 
   void onFinish() {
@@ -78,82 +73,87 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   }
 
 
-void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
-  timerCtrlr.pauseTimer();
+  void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
+    timerCtrlr.pauseTimer();
 
-  setState(() {
-    sessionStarted = false;
-  });
-
-  timerCtrlr.isFocus = false;
-
-  bool longBreak = timerCtrlr.cycle == 3;
-
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => BreakSessionScreen(isLong: longBreak),
-    ),).then((_) {
-      setState(() {});
+    setState(() {
+      sessionStarted = false;
     });
+
+    timerCtrlr.isFocus = false;
+
+    bool longBreak = timerCtrlr.cycle == 3;
+
+    Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (_) => BreakSessionScreen(isLong: longBreak),
+      ),).then((_) {
+        setState(() {});
+      });
   }
 
 
   void openTaskDialog() async {
-  final result = await showDialog<List<String>>(
-    context: context,
-    builder: (context) {
-      List<String> tempSelected = List.from(taskCtrlr.tasks);
+    final result = await showDialog<List<Task>>(
+      context: context,
+      builder: (context) {
+        final allTasks = taskManager.tasks;
+        List<Task> tempSelected = List.from(taskCtrlr.tasks);
 
-      return StatefulBuilder(
-        builder: (context, setStateDialog) {
-          return AlertDialog(
-            title: const Text("Select Tasks"),
-            content: SizedBox(
-              height: 250,
-              width: double.maxFinite,
-              child: ListView.builder(
-                itemCount: tempTasks.length,
-                itemBuilder: (context, index) {
-                  final task = tempTasks[index];
-                  final isSelected = tempSelected.contains(task);
+        return StatefulBuilder(
+          builder: (context, setStateDialog) {
+            return AlertDialog(
+              title: const Text("Select Tasks"),
+              content: SizedBox(
+                height: 250,
+                width: double.maxFinite,
+                child: ListView.builder(
+                  itemCount: allTasks.length,
+                  itemBuilder: (context, index) {
+                    final task = allTasks[index];
+                    final isSelected = tempSelected.contains(task);
 
-                  return CheckboxListTile(
-                    value: isSelected,
-                    title: Text(task),
-                    onChanged: (value) {
-                      setStateDialog(() {
-                        if (value == true) {
-                          tempSelected.add(task);
-                        } else {
-                          tempSelected.remove(task);
-                        }
-                      });
-                    },
-                  );
-                },
+                    return CheckboxListTile(
+                      value: isSelected,
+                      title: Text(task.title),
+                      onChanged: (value) {
+                        setStateDialog(() {
+                          if (value == true) {
+                            tempSelected.add(task);
+                          } else {
+                            tempSelected.remove(task);
+                          }
+                        });
+                      },
+                    );
+                  },
+                ),
               ),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text("Cancel"),
-              ),
-              ElevatedButton(
-                onPressed: () => Navigator.pop(context, tempSelected),
-                child: const Text("OK"),
-              ),
-            ],
-          );
-        },
-      );
-    },
-  );
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context),
+                  child: const Text("Cancel"),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, tempSelected),
+                  child: const Text("OK"),
+                ),
+              ],
+            );
+          },
+        );
+      },
+    );
 
-  if (result != null) {
-    taskCtrlr.setTasks(result); // NOTE: This triggers UI update automatically
+    if (result != null) {
+      for (final task in result) {
+        task.status = TaskStatus.pending;
+      }
+
+      taskCtrlr.setTasks(result); // NOTE: This triggers UI update automatically
+    }
   }
-}
 
   @override
   Widget build(BuildContext context) {
@@ -165,10 +165,6 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
     final completed = taskCtrlr.tasks
         .where((t) => t.status == TaskStatus.completed)
         .toList();
-
-    final cancelled = taskCtrlr.tasks
-        .where((t) => t.status == TaskStatus.cancelled)
-        .toList();
     
     return Scaffold(
       backgroundColor: Color(0xFFF7F6FF),
@@ -179,7 +175,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height: 40),
+            const Spacing(height: 40),
 
             Text(
               "Session ${timerCtrlr.cycle + 1} of 4",
@@ -188,7 +184,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               ),
             ),
 
-            const SizedBox(height: 10),
+            const Spacing(height: 10),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -205,7 +201,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               }),
             ),
             
-            const SizedBox(height:40),
+            const Spacing(height:40),
 
             Container(
               height: 125,
@@ -224,7 +220,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               ),
             ),
 
-            const SizedBox(height: 10),
+            const Spacing(height: 10),
 
             Text(
               "FOCUS SESSION",
@@ -234,7 +230,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               ),
             ),
 
-            const SizedBox(height: 20),
+            const Spacing(height: 20),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -254,7 +250,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
                   ),
                 ),
 
-                const SizedBox(width: 10),
+                const Spacing(width: 10),
 
                 ElevatedButton(
                   onPressed: sessionPause,
@@ -263,7 +259,7 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
               ],
             ),
             
-            const SizedBox(height: 20),
+            const Spacing(height: 20),
 
             if (!sessionStarted)
               AnimatedBuilder(
@@ -288,49 +284,34 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
                 },
               ),
 
-            if (sessionStarted)
-              AnimatedBuilder(
-                animation: taskCtrlr,
-                builder: (context, _) {
-                  if (taskCtrlr.tasks.isEmpty) return const SizedBox();
-
-                  return Padding(
-                    padding: const EdgeInsets.all(10),
-                    child: Container(
-                        child: Text(
-                          "Currently focusing on: ${taskCtrlr.currentTask?.title ?? "No task"}",
-                          style: const TextStyle(
-                            fontSize: 14, 
-                            color: Colors.black54),
-                      ),
-                    ),
-                  );
-                },
-              ),
-
             if (sessionStarted && taskCtrlr.tasks.isNotEmpty)
               Expanded(
                 child: ListView(
                   children: [
+                    Container(
+                      margin: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        "Currently focusing on:\n${taskCtrlr.currentTask?.title ?? "No Task"}",
+                      ),
+                    ),
+                    
+                    const Spacing(height: 12),
+
                     ...buildSection("Pending", pending),
-                    ...buildSection("Completed", completed),
-                    ...buildSection("Cancelled", cancelled),
+
+                    const Spacing(height: 12),
+                    
+                    if (completed.isNotEmpty)
+                      ...buildSection("Completed", completed),
                   ],
                 ),
               ),
-                            
-            const SizedBox(height: 20), // tempo spacing
-
-            // TEMPORARY SETTING BUTTON -> USED FOR ACCESSING ------------------
-            ElevatedButton(
-              onPressed: () {
-                Navigator.push(
-                  context,
-                  MaterialPageRoute(builder: (_) => const SettingsScreen()),
-                ).then((_) => setState(() {}));
-              },
-              child: const Text("Settings"),
-            ),
           ]
         ),
       ),
@@ -341,164 +322,122 @@ void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
     if (tasks.isEmpty) return [];
 
     return [
-      Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
-        child: Text(
-          title,
-          style: const TextStyle(
-            fontSize: 14,
-            fontWeight: FontWeight.bold,
-            color: Colors.black54,
-          ),
+      Container(
+        margin: const EdgeInsets.symmetric(vertical: 10, horizontal: 20),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          border: Border.all(color: Colors.grey),
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              title,
+              style: const TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+
+            const Spacing(height: 10),
+
+            Column(
+              children: tasks.map((task) {
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 10),
+                  child: buildTaskTile(task),
+                );
+              }).toList(),
+            ),
+          ],
         ),
       ),
-      ...tasks.map(buildTaskTile),
     ];
   }
 
-  Widget _buildActionButton(Task task) {
-    switch (task.status) {
-      case TaskStatus.pending:
-        return const SizedBox();
-
-      case TaskStatus.completed:
-      case TaskStatus.cancelled:
-        return IconButton(
-          icon: const Icon(Icons.undo),
-          onPressed: () {
-            taskCtrlr.undoTask(task);
-            setState(() {});
-          },
-        );
-    }
-  }
-
   Widget buildTaskTile(Task task) {
+    final isCurrent = task == taskCtrlr.currentTask;
+
     return Dismissible(
       key: ValueKey(task),
+      direction: isCurrent ? DismissDirection.endToStart : DismissDirection.none,
 
       background: Container(
-        color: Colors.red,
-        alignment: Alignment.centerLeft,
-        padding: const EdgeInsets.only(left: 20),
-        child: const Icon(Icons.close, color: Colors.white),
-      ),
-
-      secondaryBackground: Container(
-        color: Colors.green,
         alignment: Alignment.centerRight,
         padding: const EdgeInsets.only(right: 20),
+        decoration: BoxDecoration(
+          color: Colors.green,
+          borderRadius: BorderRadius.circular(24),
+        ),
         child: const Icon(Icons.check, color: Colors.white),
       ),
 
       confirmDismiss: (direction) async {
+        final currentTask = taskCtrlr.currentTask;
+
+        if (task != currentTask) return false;
+
         if (direction == DismissDirection.endToStart) {
-          taskCtrlr.completeTask(task);
-        } else {
-          taskCtrlr.cancelTask(task);
-        }
-
-        setState(() {});
-        return false;  // NOTE: This prevents the widget from being removed
-      },
-
-      child: GestureDetector(
-        onLongPress: () {
-          taskCtrlr.undoTask(task);
-          setState(() {});
-        },
+          final confirm = await showDialog<bool>(
+            context: context,
+            builder: (context) {
+              return AlertDialog(
+                title: const Text("Complete Task"),
+                content: Text("Mark \"${task.title}\" as completed?"),
+                actions: [
+                  TextButton(
+                    onPressed: () => Navigator.pop(context, false),
+                    child: const Text("No"),
+                  ),
+                  ElevatedButton(
+                    onPressed: () => Navigator.pop(context, true),
+                    child: const Text("Yes"),
+                  ),
+                ],
+              );
+            },
+          );
         
-        child: SquareWidget(
-          child: task.title,
-          color: _getColor(task),
-          trailing: _buildActionButton(task), // NOTE: This is for undo button
+        if (confirm == true) {
+          taskCtrlr.completeTask(task);
+
+          if (taskCtrlr.tasks.where((t) => t.status == TaskStatus.pending).isEmpty) {
+            endSessionEarly();
+          }
+
+          setState(() {});
+
+          return true;
+        }
+      }
+
+      return false;  // NOTE: This prevents the task from being removed
+    },
+
+      child: AnimatedOpacity(
+        opacity: isCurrent ? 1.0 : 0.4,
+        duration: const Duration(milliseconds: 200),
+        child: Stack(
+          children: [
+            TaskCard(
+              task: task,
+              onTap: isCurrent ? () {} : null,
+            ),
+
+            if (!isCurrent)
+              Positioned.fill(
+                child: Container(
+                  decoration: BoxDecoration(
+                    color: Colors.black.withValues(alpha: 0.03),
+                    borderRadius: BorderRadius.circular(24),
+                  ),
+                ),
+              ),
+          ],
         ),
       ),
     );
   }
-
-  Color _getColor(Task task) {
-    switch (task.status) {
-      case TaskStatus.completed:
-      case TaskStatus.cancelled:
-        return Colors.grey.shade300;
-      default:
-        return Colors.white;  // MAKE THIS DIFFERENT PURPLE 
-    }
-  }
 }
-
-/*class FocusSessionScreen extends StatelessWidget {
-  const FocusSessionScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey[300],
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            SizedBox(height:80),
-
-            Container(
-              height: 150,
-              width: 300,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(50),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey,
-                    offset: Offset(4.0, 4.0),
-                    blurRadius: 15.0,
-                    spreadRadius: 1.0
-                  ),
-                  BoxShadow(
-                    color: Colors.white,
-                    offset: Offset(-4.0, -4.0),
-                    blurRadius: 15.0,
-                    spreadRadius: 1.0
-                  ),
-                ]
-              ),
-            ),
-
-            SizedBox(height: 30),
-
-            Text(
-              "Session 2 of 4",
-              style: TextStyle(
-                color: Colors.white,
-                fontSize: 15,
-              ),
-            ),
-
-            SizedBox(height: 10),
-            
-            Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  for (int i = 0; i < 4; i++) ...[
-                    Container(
-                      height: 8,
-                      width: 8,
-                      decoration: BoxDecoration(
-                        color: i < 2 ? Colors.white : Colors.grey,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    if (i != 3) const SizedBox(width: 6),
-                  ]
-                ],
-              ),
-            ),
-          ]
-        ),
-      ), 
-    );
-  }
-}
-*/
