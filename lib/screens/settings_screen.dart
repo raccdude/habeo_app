@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habeo_app/controllers/timer_controller.dart';
+import 'package:habeo_app/utils/spacing.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key});
@@ -10,101 +11,372 @@ class SettingsScreen extends StatefulWidget {
 
 class _SettingsScreenState extends State<SettingsScreen> {
   final timerCtrlr = TimerController.instance;
+  
+  int focusMin = 25;
+  int focusSec = 0;
+  int shortBreakMin = 5;
+  int shortBreakSec = 0;
+  int longBreakMin = 30;
+  int longBreakSec = 0;
+  int sessionsPerCycle = 4;
 
-  late TextEditingController focusString;
-  late TextEditingController shortBreakString;
-  late TextEditingController longBreakString;
+  bool enableNotifications = true;
+  bool streakReminders = true;
+  bool deadlineAlerts = true;
+  bool sessionAlerts = true;
+  bool darkMode = false;
+
+  late FixedExtentScrollController focusMinCtrl;
+  late FixedExtentScrollController focusSecCtrl;
+
+  late FixedExtentScrollController shortBreakMinCtrl;
+  late FixedExtentScrollController shortBreakSecCtrl;
+
+  late FixedExtentScrollController longBreakMinCtrl;
+  late FixedExtentScrollController longBreakSecCtrl;
 
   @override
   void initState() {
     super.initState();
 
-    // NOTE: preload current values
-    focusString = TextEditingController(text: timerCtrlr.focusMinutes.toString());
-    shortBreakString= TextEditingController(text: timerCtrlr.shortBreakMinutes.toString());
-    longBreakString = TextEditingController(text: timerCtrlr.longBreakMinutes.toString());
+    //  NOTE: preload current values from controller
+    focusMin = timerCtrlr.focusMin;
+    focusSec = timerCtrlr.focusSec;
+
+    shortBreakMin = timerCtrlr.shortBreakMin;
+    shortBreakSec = timerCtrlr.shortBreakSec;
+
+    longBreakMin = timerCtrlr.longBreakMin;
+    longBreakSec = timerCtrlr.longBreakSec;
+
+    sessionsPerCycle = timerCtrlr.sessionsPerCycle;
   }
 
   void saveSettings() {
-    final focus = int.tryParse(focusString.text);
-    final shortBreak = int.tryParse(shortBreakString.text);
-    final longBreak = int.tryParse(longBreakString.text);
+    timerCtrlr.focusMin = focusMin;
+    timerCtrlr.focusSec = focusSec;
 
-    if (focus == null || shortBreak == null || longBreak == null) {
-      showError("Please enter valid numbers");
-      return;
-    }
+    timerCtrlr.shortBreakMin = shortBreakMin;
+    timerCtrlr.shortBreakSec = shortBreakSec;
 
-    // NOTE: For timer limits
-    if (focus < 1 || focus > 90 || shortBreak < 1 || shortBreak > 30 || longBreak < 1 || longBreak > 60) {
-      showError("Minutes out of valid range");
-      return;
-    }
+    timerCtrlr.longBreakMin = longBreakMin;
+    timerCtrlr.longBreakSec = longBreakSec;
 
-    timerCtrlr.focusMinutes = focus;
-    timerCtrlr.shortBreakMinutes = shortBreak;
-    timerCtrlr.longBreakMinutes = longBreak;
-
+    timerCtrlr.sessionsPerCycle = sessionsPerCycle; 
     timerCtrlr.pauseTimer();
-    timerCtrlr.resetFocus();
 
+    if (timerCtrlr.isFocus) {
+      timerCtrlr.resetFocus();
+    } else {
+      timerCtrlr.resetBreak(timerCtrlr.isLongBreak);
+    }
+    setState(() {});  // NOTE: Refresh UI
     Navigator.pop(context);
   }
 
-  void showError(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(message)),
+  void openTimePicker (String type) {
+    int tempMin;
+    int tempSec;
+    int minMinutes;
+    int maxMinutes;
+
+    if (type == "Focus") {
+      minMinutes = 30;
+      maxMinutes = 90;
+      tempMin = focusMin.clamp(minMinutes, maxMinutes);
+      tempSec = focusSec;
+    } else if (type == "Short") {
+      minMinutes = 5;
+      maxMinutes = 30;
+      tempMin = shortBreakMin.clamp(minMinutes, maxMinutes);
+      tempSec = shortBreakSec;
+    } else {
+      minMinutes = 15;
+      maxMinutes = 45;
+      tempMin = longBreakMin.clamp(minMinutes, maxMinutes);
+      tempSec = longBreakSec;
+    }
+
+    final minCtrl = FixedExtentScrollController(initialItem: tempMin);
+    final secCtrl = FixedExtentScrollController(initialItem: tempSec);
+
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: const EdgeInsets.all(20),
+              child: Column(
+                children: [
+                  Text(
+                    "$type Time",
+                    style: const TextStyle(fontWeight: FontWeight.bold),
+                  ),
+
+                  const Spacing(height: 20),
+
+                  buildTimePicker(
+                    minMinutes: minMinutes,
+                    maxMinutes: maxMinutes,
+                    minutes: tempMin,
+                    seconds: tempSec,
+                    minCtrl: minCtrl,
+                    secCtrl: secCtrl,
+                    onMinuteChanged: (minutes) => setModalState(() => tempMin = minutes),
+                    onSecondChanged: (seconds) => setModalState(() => tempSec = seconds),
+                  ),
+
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        if (type == "Focus") {
+                          focusMin = tempMin.clamp(minMinutes, maxMinutes);
+                          focusSec = tempSec.clamp(0, 59);
+                        } else if (type == "Short") {
+                          shortBreakMin = tempMin.clamp(minMinutes, maxMinutes);
+                          shortBreakSec = tempSec.clamp(0, 59);
+                        } else {
+                          longBreakMin = tempMin.clamp(minMinutes,maxMinutes);
+                          longBreakSec = tempSec.clamp(0, 59);
+                        }
+                      });
+
+                      Navigator.pop(context);
+                    },
+                    child: const Text("Done"),
+                  )
+                ],
+              ),
+            );
+          },
+        );
+      },
     );
   }
 
-  Widget buildField(String label, TextEditingController controller) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 10),
-      child: TextField(
-        controller: controller,
-        keyboardType: TextInputType.number,
-        decoration: InputDecoration(
-          labelText: label,
-          border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(12),
+
+  void openSessionPicker() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) {
+      return SizedBox(
+        height: 300,
+        child: ListWheelScrollView.useDelegate(
+          itemExtent: 50,
+          physics: const FixedExtentScrollPhysics(),
+          onSelectedItemChanged: (index) {
+            setState(() {
+              sessionsPerCycle = index + 2;   //  NOTE: 2-4 sessions
+            });
+          },
+          childDelegate: ListWheelChildBuilderDelegate(
+            childCount: 3,
+            builder: (context, index) {
+              final value = index + 2;
+
+              return Center(
+                child: Text(
+                  "$value",
+                  style: const TextStyle(fontSize: 18),
+                ),
+              );
+            },
           ),
         ),
-      ),
-    );
-  }
+      );
+    },
+  );
+}
 
-  @override
-  void dispose() {
-    focusString.dispose();
-    shortBreakString.dispose();
-    longBreakString.dispose();
-    super.dispose();
+
+  Widget buildTimePicker({
+    required int minMinutes,
+    required int maxMinutes,
+    required int minutes,
+    required int seconds,
+    required FixedExtentScrollController minCtrl,
+    required FixedExtentScrollController secCtrl,
+    required Function(int) onMinuteChanged, 
+    required Function(int) onSecondChanged}) {
+    return Row(
+      children: [
+        Expanded(   //  FOR MINUTES
+          child: SizedBox(
+            height: 120,
+            child: ListWheelScrollView.useDelegate(
+              itemExtent: 40,
+              physics: const FixedExtentScrollPhysics(),
+              controller: minCtrl,
+              onSelectedItemChanged: (index) {onMinuteChanged(index + minMinutes);},
+                childDelegate: ListWheelChildBuilderDelegate(
+                  childCount: maxMinutes - minMinutes + 1,  //  NOTE: fixed number of items, from minMinutes to maxMinutes
+                  builder: (context, index) {
+                  final value = index + minMinutes;
+
+                  return Center(
+                    child: Text(
+                      value.toString().padLeft(2, '0'),
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+
+        const Text(
+          ":",
+          style: TextStyle(fontSize: 18),
+        ),
+
+        Expanded(   //  FOR SECONDS
+          child: SizedBox(
+            height: 120,
+            child: ListWheelScrollView.useDelegate(
+              itemExtent: 40,
+              physics: const FixedExtentScrollPhysics(),
+              controller: secCtrl,
+              onSelectedItemChanged: onSecondChanged,
+              childDelegate: ListWheelChildBuilderDelegate(
+                childCount: 60,
+                builder: (context, index) {
+                  return Center(
+                    child: Text(
+                      index.toString().padLeft(2, '0'),
+                      style: const TextStyle(fontSize: 16),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ),
+        ),
+      ]
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: Color(0xFFF5F6FA),
       appBar: AppBar(
         title: const Text("Settings"),
       ),
-      body: Padding(
-        padding: const EdgeInsets.all(20),
-        child: Column(
-          children: [
-            buildField("Focus Minutes", focusString),
-            buildField("Short Break Minutes", shortBreakString),
-            buildField("Long Break Minutes", longBreakString),
+      body: ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          sectionTitle("Notifications"),
+          settingsCard([
+            slTile("Enable notifications", enableNotifications, (value) {
+              setState(() {enableNotifications = value;
+              });
+            }),
 
-            const SizedBox(height: 20),
+            slTile("Streak reminders", streakReminders, (value) {
+              setState(() {streakReminders = value;
+              });
+            }),
 
-            ElevatedButton(
-              onPressed: saveSettings,
-              child: const Text("Save"),
+            slTile("Deadline alerts", deadlineAlerts, (value) {
+              setState(() {deadlineAlerts = value;
+              });
+            }),
+
+            slTile("Session alerts", sessionAlerts, (value) {
+              setState(() {sessionAlerts = value;
+              });
+            }),
+          ]),
+
+          const Spacing(height: 20),
+
+          sectionTitle("Sessions"),
+          settingsCard([
+            navigationTile(
+              "Focus timer",
+              timerCtrlr.formatTimeStatic(focusMin, focusSec),
+              () => openTimePicker("Focus"),
             ),
-          ],
-        ),
+
+            navigationTile(
+              "Short break timer",
+              timerCtrlr.formatTimeStatic(shortBreakMin, shortBreakSec),
+              () => openTimePicker("Short"),
+            ),
+
+            navigationTile(
+              "Long break timer",
+              timerCtrlr.formatTimeStatic(longBreakMin, longBreakSec),
+              () => openTimePicker("Long"),
+            ),
+            navigationTile("Sessions per cycle", sessionsPerCycle.toString(), openSessionPicker),
+          ]),
+            
+          const Spacing(height: 20),
+
+          sectionTitle("Appearance & Data"),
+          settingsCard([
+            slTile("Dark mode", darkMode, (value) {
+              setState(() {darkMode = value;
+              });
+            }),
+          ]),
+        ]
       ),
     );
   }
+}
+
+Widget sectionTitle(String title) {
+  return Padding(
+    padding: const EdgeInsets.only(bottom: 8),
+    child: Text(
+      title,
+        style: const TextStyle(
+        fontWeight: FontWeight.bold,
+        color: Colors.grey,
+      ),
+    ),
+  );
+}
+
+
+Widget settingsCard(List<Widget> children) {
+  return Container(
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(16),
+    ),
+    child: Column(children: children),
+  );
+}
+
+Widget slTile(String title, bool value, Function(bool) onChanged) {
+  return SwitchListTile(
+    title: Text(title),
+    value: value,
+    onChanged: onChanged,
+
+    activeThumbColor: Colors.white,
+    activeTrackColor: Color(0xFF6C63FF),
+    inactiveThumbColor: Colors.grey,
+    inactiveTrackColor: Colors.white,
+  );
+}
+
+
+Widget navigationTile(String title, String value, VoidCallback onTap) {
+  return ListTile(
+    title: Text(title),
+    trailing: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Text(value, style: const TextStyle(color: Colors.grey)),
+        const Icon(Icons.chevron_right),
+      ],
+    ),
+    onTap: onTap,
+  );
 }

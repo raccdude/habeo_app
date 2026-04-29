@@ -7,6 +7,8 @@ void main() async {
   
   await Hive.initFlutter();
   Hive.registerAdapter(TaskAdapter());
+  Hive.registerAdapter(PriorityLabelAdapter());   // these two were added since we are using enum for prioritty and task status and Hive cannot store enum
+  Hive.registerAdapter(TaskStatusAdapter());
 
   await Hive.openBox<Task>('tasksBox');
   await Hive.openBox<Task>('trashBox');

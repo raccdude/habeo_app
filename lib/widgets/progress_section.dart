@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/utils/spacing.dart';
 import 'package:habeo_app/utils/task_manager.dart';
 
@@ -18,7 +19,7 @@ class _ProgressSection extends State<ProgressSection> {
 
   @override
   Widget build(BuildContext context) {
-    final completed = taskManager.tasks.where((task) => task.status == 'Completed').length; 
+    final completed = taskManager.tasks.where((task) => task.status == TaskStatus.completed).length; 
     final total = taskManager.tasks.length;
     final progress = getProgress(completed, total);
   

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/utils/spacing.dart';
 import '../controllers/timer_controller.dart';
 
 class BreakSessionScreen extends StatefulWidget {
@@ -11,104 +12,85 @@ class BreakSessionScreen extends StatefulWidget {
 }
 
 class _BreakSessionScreenState extends State<BreakSessionScreen> {
-  final controller = TimerController.instance;
+  final timerCtrlr = TimerController.instance;
 
   @override
   void initState() {
     super.initState();
-    controller.resetBreak(widget.isLong);
+    timerCtrlr.resetBreak(widget.isLong);
 
-    controller.startTimer(() {
+    timerCtrlr.startTimer(() {
     setState(() {});
     }, skipBreak);
   }
 
   void skipBreak() {
-    controller.pauseTimer();
-    controller.nextCycle();
-    controller.isFocus = true;
-    controller.resetFocus();
+    timerCtrlr.pauseTimer();
+    timerCtrlr.nextSession();
+    timerCtrlr.isFocus = true;
+    timerCtrlr.resetFocus();
 
       if (!mounted) return;
         Navigator.pop(context);  // NOTE: Removes the current screen from the navigation stack so it goes back to focus screen.
   }
 
+  void onFinish() {
+    timerCtrlr.pauseTimer();
+    timerCtrlr.nextSession();
+    timerCtrlr.isFocus = true;
+    timerCtrlr.resetFocus();
+
+    Navigator.pop(context);
+  }
+
   void endSession() {
-    controller.pauseTimer();
-    controller.resetAll();
+    timerCtrlr.pauseTimer();
+    timerCtrlr.resetAll();
 
       if (!mounted) return;
         Navigator.pop(context);
   }
 
-  void onFinish() {
-  controller.pauseTimer();
-  controller.isFocus = false;
-
-  bool longBreak = controller.cycle == 3;
-
-  Navigator.push(
-    context,
-    MaterialPageRoute(
-      builder: (_) => BreakSessionScreen(isLong: longBreak),
-    ),
-  ).then((_) {
-    setState(() {});
-    if (!mounted) return;
-     Navigator.pop(context);
-    });
-  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Colors.grey[300],
+      backgroundColor: const Color(0xFFF7F6FF),
       body: SafeArea(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            const SizedBox(height:80),
+            const Spacing(height:40),
+
+            Text(
+              widget.isLong ? "LONG BREAK" : "SHORT BREAK",
+              style: const TextStyle(
+                fontSize: 16,
+                color: Color(0xFF6E6A8A),
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+
+            const Spacing(height:40),
 
             Container(
-              height: 150,
-              width: 300,
+              height: 125,
+              width: 250,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: Colors.grey[300],
-                borderRadius: BorderRadius.circular(50),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.grey,
-                    offset: Offset(4.0, 4.0),
-                    blurRadius: 15.0,
-                    spreadRadius: 1.0
-                  ),
-                  BoxShadow(
-                    color: Colors.white,
-                    offset: Offset(-4.0, -4.0),
-                    blurRadius: 15.0,
-                    spreadRadius: 1.0
-                  ),
-                ]
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                controller.formatTimer(),
+                timerCtrlr.formatTimer(),
                 style: const TextStyle(
-                  fontSize: 48,
+                  fontSize: 40,
                   fontWeight: FontWeight.bold,
                 ),
               ),
             ),
 
-            const SizedBox(height: 40),
-
-            Text(
-              widget.isLong ? "Long Break": "Short Break",
-              style: const TextStyle(fontSize: 20),
-            ),
-
-            const SizedBox(height: 30),
-
+            const Spacing(height: 40),
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
@@ -116,14 +98,14 @@ class _BreakSessionScreenState extends State<BreakSessionScreen> {
                   onPressed: skipBreak,
                   child: const Text("Skip Break"),
                 ),
-                const SizedBox(width: 10),
+                const Spacing(width: 10),
                 ElevatedButton(
                   onPressed: endSession,
-                  child: const Text("End Session"),
+                  child: const Text("End Break"),
                 ),
               ],
             ),
-          ]
+          ],
         ),
       ),
     );

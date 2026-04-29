@@ -3,6 +3,7 @@ import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/utils/spacing.dart';
 import 'package:habeo_app/utils/task_manager.dart';
 import 'package:habeo_app/widgets/task_card.dart';
+import 'package:hive_flutter/hive_flutter.dart';
 
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
@@ -18,12 +19,21 @@ class _TasksSectionState extends State<TasksSection> {
 
   @override
   Widget build(BuildContext context) {
-    final filteredTasks = selectedStatus == 'All' 
-        ? taskManager.tasks 
-        : taskManager.tasks.where((task) => task.status == selectedStatus).toList();
+    return ValueListenableBuilder(
+    valueListenable: Hive.box<Task>('tasksBox').listenable(),
+    builder: (context, Box<Task> box, _) {
+
+      final allTasks = box.values.toList();
+
+      final filteredTasks = selectedStatus == 'All'
+          ? allTasks
+          : allTasks.where((task) {
+              return formatEnum(task.status) == selectedStatus;
+            }).toList();
     
     debugPrint('Tasks: ${taskManager.tasks.length}');
     debugPrint('Trash: ${taskManager.trash.length}');
+
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
       child: Column(
@@ -237,10 +247,10 @@ class _TasksSectionState extends State<TasksSection> {
                   ),
                 ),
               );
-            }, 
-          ),
-        ],
-      ),
-    );
+            }),
+          ],
+        ),
+      );
+    });
   }
 }

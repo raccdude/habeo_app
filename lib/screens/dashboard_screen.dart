@@ -70,7 +70,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         return AlertDialog(
           title: const Text('Add Task'),
 
-          content: SingleChildScrollView(   // NOTE: Used to remove the "BOTTOM OVERFLOWED BY XX PIXELS" when typing the task title
+          content: SingleChildScrollView(   // NOTE: Used to remove the "BOTTOM OVERFLOWED BY XX PIXELS" when typing on the task title
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [

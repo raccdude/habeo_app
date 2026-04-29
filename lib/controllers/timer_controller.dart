@@ -4,32 +4,48 @@ class TimerController {
   TimerController._internal();
   static final TimerController instance = TimerController._internal();
 
-  int focusMinutes = 25;
-  int shortBreakMinutes = 5;
-  int longBreakMinutes = 15;
+  //  NOTE: default timers
+  int focusMin = 25;
+  int focusSec = 0;
+  int shortBreakMin = 5; 
+  int shortBreakSec = 0;
+  int longBreakMin = 30;
+  int longBreakSec = 0;
+
+  int sessionsPerCycle = 4;
+  int minShortBreak = 5;
+  int maxShortBreak = 30;
+  int minLongBreak = 15;
+  int maxLongBreak = 45;
+
   int remainingSeconds = 0;
-  int cycle = 0;
+  int sessionCount = 0;
   bool isRunning = false;
   bool isFocus = true;
   Timer? _timer;
 
   List<Map<String, dynamic>> tasks = [];
 
+  bool get isLongBreak {
+    return sessionCount == sessionsPerCycle - 1;
+  }
+
   void startTimer(void Function() onTick, void Function() onFinish) {
     _timer?.cancel();  // NOTE: To stop/cancel any existing timer before starting new timer
     isRunning = true;
 
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (remainingSeconds > 0) {
-        remainingSeconds--;
-        onTick();
-      } else {
+      if (remainingSeconds <= 0) {
         remainingSeconds = 0;
         timer.cancel();
         isRunning = false;
         onTick();
         onFinish();
+        return;
       }
+
+      remainingSeconds--;
+      onTick();
     });
   }
 
@@ -41,36 +57,48 @@ class TimerController {
   void resetFocus() {
     _timer?.cancel();
     isRunning = false;
-    remainingSeconds = focusMinutes * 60;
+    remainingSeconds = (focusMin * 60) + focusSec;
     isFocus = true;
   }
 
   void resetBreak(bool longBreak) {
     _timer?.cancel();
     isRunning = false;
-    remainingSeconds = (longBreak ? longBreakMinutes : shortBreakMinutes) * 60;
+
+    if (longBreak) {
+      remainingSeconds = (longBreakMin * 60) + longBreakSec;
+    } else {
+      remainingSeconds = (shortBreakMin * 60) + shortBreakSec;
+    }
+
     isFocus = false;
   }
 
-  void nextCycle() {
-    cycle++;
-    if (cycle > 3) {
-      cycle = 0;  // NOTE: If cycle becomes higher than 3, cycle resets back to 0
+  void nextSession() {
+    sessionCount++;
+
+    if (sessionCount >= sessionsPerCycle) {  //  NOTE: Reset after long break
+      sessionCount = 0;     
     }
   }
 
   void resetAll() {
     _timer?.cancel();
     isRunning = false;
-    cycle = 0;
+    sessionCount = 0;
     isFocus = true;
     resetFocus();
   }
   
+  //  FOR SESSION TIMERS
   String formatTimer() {
-    int minutes = remainingSeconds ~/ 60;  // NOTE: Returns integer = minutes
-    int seconds = remainingSeconds % 60;  // NOTE: Returns remainder = seconds
+    final minutes = remainingSeconds ~/ 60;
+    final seconds = remainingSeconds % 60;
+    return '${minutes.toString().padLeft(2,'0')}:${seconds.toString().padLeft(2,'0')}';
+  }
 
+  //  FOR SETTINGS SCREEN
+  String formatTimeStatic(int minutes, int seconds) {
     return '${minutes.toString().padLeft(2,'0')}:${seconds.toString().padLeft(2,'0')}';
   }
 }

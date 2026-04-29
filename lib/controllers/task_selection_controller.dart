@@ -11,7 +11,7 @@ class TaskSelectionController extends ChangeNotifier {
 
   Task? get currentTask {
     for (final t in _selectedTasks) {
-      if (t.status == TaskStatus.pending) return t;
+      if (t.status == TaskStatus.ongoing) return t;
     }
     return null;
   }
@@ -19,11 +19,7 @@ class TaskSelectionController extends ChangeNotifier {
   void setTasks(List<Task> newTasks) {
     _selectedTasks
       ..clear()
-      ..addAll(newTasks);
-    
-    for (final task in _selectedTasks) {
-      task.status = TaskStatus.pending;
-    }
+      ..addAll(newTasks.where((t) => t.status != TaskStatus.completed));
 
     notifyListeners();
   }
@@ -35,6 +31,16 @@ class TaskSelectionController extends ChangeNotifier {
 
   void clearTasks() {
     _selectedTasks.clear();
+    notifyListeners();
+  }
+
+  void startSession() {
+    for (final task in _selectedTasks) {
+      if (task.status == TaskStatus.pending) {
+        task.status = TaskStatus.ongoing;
+      }
+    }
+
     notifyListeners();
   }
 }
