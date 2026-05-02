@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/controllers/timer_controller.dart';
 import 'package:habeo_app/screens/dashboard_screen.dart';
 import 'package:habeo_app/screens/focus_session_screen.dart';
 import 'package:habeo_app/screens/settings_screen.dart';
@@ -35,6 +36,10 @@ class _HomeScreenState extends State<HomeScreen> {
           setState(() {
             _selectedIndex = index;            
           });
+
+          if (index == 3) {
+            TimerController.instance.loadSettings();
+          }
         },
 
         items: const [

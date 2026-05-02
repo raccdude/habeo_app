@@ -26,6 +26,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   bool sessionAlerts = true;
   bool darkMode = false;
 
+  bool _loaded = false;
+
   late FixedExtentScrollController focusMinCtrl;
   late FixedExtentScrollController focusSecCtrl;
 
@@ -38,8 +40,25 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+  }
 
-    //  NOTE: preload current values from controller
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+
+    if (!_loaded) {
+      _loaded = true;
+
+      loadData();
+    }
+  }
+
+  Future<void> loadData() async {
+    await timerCtrlr.loadSettings();
+
+    if (!mounted) return;  //  NOTE: Prevents crash if screen is closed
+    
+    setState(() { //  NOTE: sync controller values to UI state
     focusMin = timerCtrlr.focusMin;
     focusSec = timerCtrlr.focusSec;
 
@@ -50,9 +69,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
     longBreakSec = timerCtrlr.longBreakSec;
 
     sessionsPerCycle = timerCtrlr.sessionsPerCycle;
-  }
+  });
+}
 
-  void saveSettings() {
+  Future<void> saveSettings() async {   //  NOTE: push UI values to controller
     timerCtrlr.focusMin = focusMin;
     timerCtrlr.focusSec = focusSec;
 
@@ -62,7 +82,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     timerCtrlr.longBreakMin = longBreakMin;
     timerCtrlr.longBreakSec = longBreakSec;
 
-    timerCtrlr.sessionsPerCycle = sessionsPerCycle; 
+    timerCtrlr.sessionsPerCycle = sessionsPerCycle;
+    
+    await timerCtrlr.saveSettings();  //  NOTE: Save to storage
     timerCtrlr.pauseTimer();
 
     if (timerCtrlr.isFocus) {
@@ -70,7 +92,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     } else {
       timerCtrlr.resetBreak(timerCtrlr.isLongBreak);
     }
-    setState(() {});  // NOTE: Refresh UI
+
+    if (!mounted) return;   //  NOTE: Stops execution if widget is no longer in the widget tree (prevents crashes after async gaps)
+
     Navigator.pop(context);
   }
 

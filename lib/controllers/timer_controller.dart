@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:shared_preferences/shared_preferences.dart';
+
 class TimerController {
   TimerController._internal();
   static final TimerController instance = TimerController._internal();
@@ -23,6 +25,7 @@ class TimerController {
   bool isRunning = false;
   bool isFocus = true;
   Timer? _timer;
+  DateTime? _endTime;
 
   List<Map<String, dynamic>> tasks = [];
 
@@ -34,7 +37,13 @@ class TimerController {
     _timer?.cancel();  // NOTE: To stop/cancel any existing timer before starting new timer
     isRunning = true;
 
+    _endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
+      if (_endTime == null) return;
+
+      final now = DateTime.now();
+      remainingSeconds = _endTime!.difference(now).inSeconds;
+
       if (remainingSeconds <= 0) {
         remainingSeconds = 0;
         timer.cancel();
@@ -44,7 +53,6 @@ class TimerController {
         return;
       }
 
-      remainingSeconds--;
       onTick();
     });
   }
@@ -52,13 +60,28 @@ class TimerController {
   void pauseTimer() {
     _timer?.cancel();
     isRunning = false;
+    
+    if (_endTime != null) {
+      remainingSeconds = _endTime!.difference(DateTime.now()).inSeconds;
+    }
   }
 
   void resetFocus() {
     _timer?.cancel();
     isRunning = false;
+    
     remainingSeconds = (focusMin * 60) + focusSec;
+    
     isFocus = true;
+    _endTime = null;
+  }
+
+   void applyLatestSettings() {
+    if (isFocus) {
+      remainingSeconds = (focusMin * 60) + focusSec;
+    } else {
+      remainingSeconds = isLongBreak ? (longBreakMin * 60) + longBreakSec : (shortBreakMin * 60) + shortBreakSec;
+    }
   }
 
   void resetBreak(bool longBreak) {
@@ -72,6 +95,7 @@ class TimerController {
     }
 
     isFocus = false;
+    _endTime = null;
   }
 
   void nextSession() {
@@ -86,11 +110,64 @@ class TimerController {
     _timer?.cancel();
     isRunning = false;
     sessionCount = 0;
+    _endTime = null;
     isFocus = true;
+    _endTime = null;
     resetFocus();
   }
+
+
+  Future<void> saveSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    await prefs.setInt('focusMin', focusMin);
+    await prefs.setInt('focusSec', focusSec);
+
+    await prefs.setInt('shortBreakMin', shortBreakMin);
+    await prefs.setInt('shortBreakSec', shortBreakSec);
+
+    await prefs.setInt('longBreakMin', longBreakMin);
+    await prefs.setInt('longBreakSec', longBreakSec);
+
+    await prefs.setInt('sessionsPerCycle', sessionsPerCycle);
+  }
+
+  Future<void> loadSettings() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    focusMin = prefs.getInt('focusMin') ?? 25;
+    focusSec = prefs.getInt('focusSec') ?? 0;
+
+    shortBreakMin = prefs.getInt('shortBreakMin') ?? 5;
+    shortBreakSec = prefs.getInt('shortBreakSec') ?? 0;
+
+    longBreakMin = prefs.getInt('longBreakMin') ?? 30;
+    longBreakSec = prefs.getInt('longBreakSec') ?? 0;
+
+    sessionsPerCycle = prefs.getInt('sessionsPerCycle') ?? 4;
+  }
+
+
+  // _______________________ | FOR WATER BACKGROUND FILL | _______________________
+  double get focusProgress {
+    final total = (focusMin * 60) + focusSec;
+    if (total == 0) return 0;
+
+    return 1 - (remainingSeconds / total);
+  }
   
-  //  FOR SESSION TIMERS
+  double get breakProgress {
+    final total = isLongBreak
+        ? (longBreakMin * 60) + longBreakSec
+        : (shortBreakMin * 60) + shortBreakSec;
+
+    if (total == 0) return 0;
+
+    return 1 - (remainingSeconds / total);
+  }
+
+
+  //  _______________________ | FOR SESSION TIMERS | _______________________
   String formatTimer() {
     final minutes = remainingSeconds ~/ 60;
     final seconds = remainingSeconds % 60;

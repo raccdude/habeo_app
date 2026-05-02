@@ -4,6 +4,7 @@ import 'package:habeo_app/controllers/timer_controller.dart';
 import 'package:habeo_app/screens/break_session_screen.dart';
 import 'package:habeo_app/utils/spacing.dart';
 import 'package:habeo_app/utils/task_manager.dart';
+import 'package:habeo_app/widgets/water_background.dart';
 import 'package:habeo_app/widgets/task_card.dart';
 import 'package:habeo_app/models/task.dart';
 
@@ -27,20 +28,28 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     timerCtrlr.resetFocus();
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    
+    timerCtrlr.resetFocus();
+  }
+
   void start() {
     setState(() {
       sessionStarted = true;
     });
 
     taskCtrlr.startSession();
+    timerCtrlr.applyLatestSettings();  //  NOTE: Always use latest config before starting timer
 
     timerCtrlr.startTimer(() => setState(() {}), onFinish);
   }
 
   void onFinish() {
-  timerCtrlr.pauseTimer();
-  timerCtrlr.isFocus = false;
-  bool longBreak = timerCtrlr.sessionCount == 0;
+    timerCtrlr.pauseTimer();
+    timerCtrlr.isFocus = false;
+    bool longBreak = timerCtrlr.sessionCount == timerCtrlr.sessionsPerCycle - 1;
     
     Navigator.push(
       context,
@@ -48,7 +57,9 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
         builder: (_) => BreakSessionScreen(isLong: longBreak),
       ),
     ).then((_) {
-      setState(() {});              
+      setState(() {
+        timerCtrlr.resetFocus();
+      });              
     });
   }
 
@@ -77,7 +88,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
 
     timerCtrlr.isFocus = false;
 
-    bool longBreak = timerCtrlr.sessionCount == 3;
+    bool longBreak = timerCtrlr.sessionCount == timerCtrlr.sessionsPerCycle - 1;
 
     Navigator.push(
       context,
@@ -239,12 +250,22 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
 
 
   //  SESSION UI
-  Widget buildSessionUI() {
+  Widget buildSessionUI() { 
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+    final surface = theme.colorScheme.surface;
+    final onSurface = theme.colorScheme.onSurface;
+    
+    // USED FOR THE WATER BG
+    final progress = timerCtrlr.isFocus
+        ? timerCtrlr.focusProgress
+        : timerCtrlr.breakProgress;
+
     final pending = taskCtrlr.tasks
       .where((t) => t.status == TaskStatus.pending)
       .toList();
 
-  final ongoing = taskCtrlr.tasks
+    final ongoing = taskCtrlr.tasks
     .where((t) => t.status == TaskStatus.ongoing)
     .toList();
 
@@ -252,153 +273,169 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
         .where((t) => t.status == TaskStatus.completed)
         .toList();
     
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.center,
+    return Stack(
       children: [
-        const Spacing(height: 40),
-
-        Text(
-          "Session ${timerCtrlr.sessionCount + 1} of ${timerCtrlr.sessionsPerCycle}",
-          style: TextStyle(
-            fontSize: 16,
+        Positioned.fill(
+          child: WaterBackground(
+            progress: progress,
+            color: primary,
+            mode: WaterMode.fill,
           ),
         ),
 
-        const Spacing(height: 10),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: List.generate(4, (i) {
-            return Container(
-              margin: EdgeInsets.symmetric(horizontal: 4),
-              width: 10,
-              height: 10,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: i < timerCtrlr.sessionCount ? Colors.white: Colors.grey,
-              ),
-            );
-          }),
-        ),
-        
-        const Spacing(height:40),
-
-        Container(
-          height: 125,
-          width: 250,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: Color(0xFFFFFFFF),
-            borderRadius: BorderRadius.circular(20),
-          ),
-          child: Text(
-            timerCtrlr.formatTimer(),
-            style: TextStyle(
-              fontSize: 40,
-              fontWeight: FontWeight.bold,
-            ),
-          ),
-        ),
-
-        const Spacing(height: 10),
-
-        Text(
-          "FOCUS SESSION",
-          style: TextStyle(
-            fontSize: 16,
-            color: Color(0xFF6E6A8A),
-          ),
-        ),
-
-        const Spacing(height: 20),
-
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            ElevatedButton(
-              onPressed: () {
-                setState(() {
-                  if (timerCtrlr.isRunning) {
-                    timerCtrlr.pauseTimer();
-                  } else {
-                    start();
-                  }
-                });
-              },
-              child: Text(
-                timerCtrlr.isRunning ? "Pause" : "Resume",
+            const Spacing(height: 40),
+
+            Text(
+              "Session ${timerCtrlr.sessionCount + 1} of ${timerCtrlr.sessionsPerCycle}",
+              style: TextStyle(
+                fontSize: 16,
+                color: onSurface,
               ),
             ),
 
-            const Spacing(width: 10),
+            const Spacing(height: 10),
 
-            ElevatedButton(
-              onPressed: sessionPause,
-              child: const Text("Cancel"),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: List.generate(timerCtrlr.sessionsPerCycle, (i) {
+                return Container(
+                  margin: EdgeInsets.symmetric(horizontal: 4),
+                  width: 10,
+                  height: 10,
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    color: i < timerCtrlr.sessionCount ? primary: onSurface.withValues(alpha: 0.3),
+                  ),
+                );
+              }),
             ),
-          ],
-        ),
-        
-        const Spacing(height: 20),
+            
+            const Spacing(height:40),
 
-        if (!sessionStarted)
-          AnimatedBuilder(
-            animation: taskCtrlr,
-            builder: (context, _) {
-              return GestureDetector(
-                onTap: openTaskDialog,
-                child: Container(
-                  padding: const EdgeInsets.all(12),
-                  margin: const EdgeInsets.symmetric(horizontal: 20),
-                  width: double.infinity,
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                    border: Border.all(color: Colors.grey.shade300),
-                  ),
-                  child: Text(
-                    taskCtrlr.tasks.isEmpty ? "Choose Task/s" : taskCtrlr.tasks.map((t) => t.title).join(", "),
-                  ),
+            Container(
+              height: 125,
+              width: 250,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: surface,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                timerCtrlr.formatTimer(),
+                style: TextStyle(
+                  fontSize: 40,
+                  fontWeight: FontWeight.bold,
+                  color: onSurface,
                 ),
-              );
-            },
-          ),
+              ),
+            ),
 
-        if (sessionStarted && taskCtrlr.tasks.isNotEmpty)
-          Expanded(
-            child: ListView(
+            const Spacing(height: 10),
+
+            Text(
+              "FOCUS SESSION",
+              style: TextStyle(
+                fontSize: 16,
+                color: onSurface,
+              ),
+            ),
+
+            const Spacing(height: 20),
+
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Container(
-                  margin: const EdgeInsets.all(20),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    border: Border.all(color: Colors.grey),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
+                ElevatedButton(
+                  onPressed: () {
+                    setState(() {
+                      if (timerCtrlr.isRunning) {
+                        timerCtrlr.pauseTimer();
+                      } else {
+                        timerCtrlr.startTimer(() => setState(() {}), onFinish);
+                      }
+                    });
+                  },
                   child: Text(
-                    "Currently focusing on:\n${taskCtrlr.currentTask?.title ?? "No Task"}",
+                    timerCtrlr.isRunning ? "Pause" : "Resume",
                   ),
                 ),
-                
-                const Spacing(height: 12),
 
-                if (pending.isNotEmpty) ...[
-                  ...buildSection("Pending", pending),
-                  const Spacing(height: 12),
-                ],
+                const Spacing(width: 10),
 
-                if (ongoing.isNotEmpty) ...[
-                  ...buildSection("Ongoing", ongoing),
-                  const Spacing(height: 12),
-                ],
-                
-                if (completed.isNotEmpty) ...[
-                  ...buildSection("Completed", completed),
-                ],
+                ElevatedButton(
+                  onPressed: sessionPause,
+                  child: const Text("Cancel"),
+                ),
               ],
             ),
-          ),
+            
+            const Spacing(height: 20),
+
+            if (!sessionStarted)
+              AnimatedBuilder(
+                animation: taskCtrlr,
+                builder: (context, _) {
+                  return GestureDetector(
+                    onTap: openTaskDialog,
+                    child: Container(
+                      padding: const EdgeInsets.all(12),
+                      margin: const EdgeInsets.symmetric(horizontal: 20),
+                      width: double.infinity,
+                      decoration: BoxDecoration(
+                        color: surface,
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: onSurface.withValues(alpha: 0.2)),
+                      ),
+                      child: Text(
+                        taskCtrlr.tasks.isEmpty ? "Choose Task/s" : taskCtrlr.tasks.map((t) => t.title).join(", "),
+                        style: TextStyle(color: onSurface),
+                      ),
+                    ),
+                  );
+                },
+              ),
+
+            if (sessionStarted && taskCtrlr.tasks.isNotEmpty)
+              Expanded(
+                child: ListView(
+                  children: [
+                    Container(
+                      margin: const EdgeInsets.all(20),
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: surface,
+                        border: Border.all(color: Colors.grey),
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Text(
+                        "Currently working on:\n${taskCtrlr.currentTask?.title ?? "No Task"}",
+                        style: TextStyle(color: onSurface),
+                      ),
+                    ),
+                    
+                    const Spacing(height: 12),
+
+                    if (pending.isNotEmpty) ...[
+                      ...buildSection("Pending", pending),
+                      const Spacing(height: 12),
+                    ],
+
+                    if (ongoing.isNotEmpty) ...[
+                      ...buildSection("Ongoing", ongoing),
+                      const Spacing(height: 12),
+                    ],
+                    
+                    if (completed.isNotEmpty) ...[
+                      ...buildSection("Completed", completed),
+                    ],
+                  ],
+                ),
+              ),
+          ]
+        ),
       ]
     );
   }
