@@ -30,8 +30,6 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
   bool sessionAlerts = true;
   bool darkMode = false;
 
-  bool _loaded = false;
-
   late FixedExtentScrollController focusMinCtrl;
   late FixedExtentScrollController focusSecCtrl;
 
@@ -165,6 +163,8 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
                       timerCtrlr.longBreakSec = longBreakSec;
 
                       await timerCtrlr.saveSettings();
+
+                      if (!context.mounted) return;
                       Navigator.pop(context);
                     },
                     child: const Text("Done"),
@@ -282,6 +282,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
 
   @override
   Widget build(BuildContext context) {
+    super.build(context); 
     return Scaffold(
       backgroundColor: Color(0xFFF5F6FA),
       appBar: AppBar(
