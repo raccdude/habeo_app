@@ -22,7 +22,6 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
   int shortBreakSec = 0;
   int longBreakMin = 30;
   int longBreakSec = 0;
-  int sessionsPerCycle = 4;
 
   bool enableNotifications = true;
   bool streakReminders = true;
@@ -60,8 +59,6 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
 
     longBreakMin = timerCtrlr.longBreakMin;
     longBreakSec = timerCtrlr.longBreakSec;
-
-    sessionsPerCycle = timerCtrlr.sessionsPerCycle;
   });
 }
 
@@ -74,8 +71,6 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
 
     timerCtrlr.longBreakMin = longBreakMin;
     timerCtrlr.longBreakSec = longBreakSec;
-
-    timerCtrlr.sessionsPerCycle = sessionsPerCycle;
     
     await timerCtrlr.saveSettings();  //  NOTE: Save to storage
     timerCtrlr.applyLatestSettings();
@@ -188,10 +183,14 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
         child: ListWheelScrollView.useDelegate(
           itemExtent: 50,
           physics: const FixedExtentScrollPhysics(),
-          onSelectedItemChanged: (index) {
+          controller: FixedExtentScrollController(
+            initialItem: timerCtrlr.sessionsPerCycle - 2,
+          ),
+          onSelectedItemChanged: (index) async {
             setState(() {
-              sessionsPerCycle = index + 2;   //  NOTE: 2-4 sessions
+              timerCtrlr.sessionsPerCycle = index + 2;   //  NOTE: 2-4 sessions
             });
+            await timerCtrlr.saveSettings();   //  NOTE: Force save sessions per cycle
           },
           childDelegate: ListWheelChildBuilderDelegate(
             childCount: 3,
@@ -335,7 +334,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
               timerCtrlr.formatTimeStatic(longBreakMin, longBreakSec),
               () => openTimePicker("Long"),
             ),
-            navigationTile("Sessions per cycle", sessionsPerCycle.toString(), openSessionPicker),
+            navigationTile("Sessions per cycle", timerCtrlr.sessionsPerCycle.toString(), openSessionPicker),
           ]),
             
           const Spacing(height: 20),

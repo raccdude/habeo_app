@@ -279,6 +279,8 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
         .where((t) => t.status == TaskStatus.completed)
         .toList();
     
+    final cycles = timerCtrlr.sessionsPerCycle;
+
     return Stack(
       children: [
         Positioned.fill(
@@ -295,7 +297,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
             const Spacing(height: 40),
 
             Text(
-              "Session ${timerCtrlr.sessionCount + 1} of ${timerCtrlr.sessionsPerCycle}",
+              "Session ${timerCtrlr.sessionCount + 1} of $cycles",
               style: TextStyle(
                 fontSize: 16,
                 color: onSurface,
@@ -303,10 +305,10 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
             ),
 
             const Spacing(height: 10),
-
+            
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
-              children: List.generate(timerCtrlr.sessionsPerCycle, (i) {
+              children: List.generate(cycles, (i) {
                 return Container(
                   margin: EdgeInsets.symmetric(horizontal: 4),
                   width: 10,
