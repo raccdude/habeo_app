@@ -130,7 +130,7 @@ class TimerController {
   Future<void> loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
 
-    focusMin = prefs.getInt('focusMin') ?? 25;
+    focusMin = prefs.getInt('focusMin') ?? 30;
     focusSec = prefs.getInt('focusSec') ?? 0;
 
     shortBreakMin = prefs.getInt('shortBreakMin') ?? 5;
