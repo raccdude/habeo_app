@@ -76,14 +76,6 @@ class TimerController {
     _endTime = null;
   }
 
-   void applyLatestSettings() {
-    if (isFocus) {
-      remainingSeconds = (focusMin * 60) + focusSec;
-    } else {
-      remainingSeconds = isLongBreak ? (longBreakMin * 60) + longBreakSec : (shortBreakMin * 60) + shortBreakSec;
-    }
-  }
-
   void resetBreak(bool longBreak) {
     _timer?.cancel();
     isRunning = false;
@@ -116,6 +108,9 @@ class TimerController {
     resetFocus();
   }
 
+  void applyLatestSettings() {
+    remainingSeconds = isFocus ? (focusMin * 60) + focusSec : isLongBreak ? (longBreakMin * 60) + longBreakSec : (shortBreakMin * 60) + shortBreakSec;
+  }
 
   Future<void> saveSettings() async {
     final prefs = await SharedPreferences.getInstance();

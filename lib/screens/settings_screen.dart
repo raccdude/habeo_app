@@ -9,7 +9,11 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAliveClientMixin {
+
+  @override
+  bool get wantKeepAlive => true;  
+
   final timerCtrlr = TimerController.instance;
   
   int focusMin = 25;
@@ -40,18 +44,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
   @override
   void initState() {
     super.initState();
+    loadData();
   }
 
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-
-    if (!_loaded) {
-      _loaded = true;
-
-      loadData();
-    }
-  }
 
   Future<void> loadData() async {
     await timerCtrlr.loadSettings();
@@ -85,13 +80,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     timerCtrlr.sessionsPerCycle = sessionsPerCycle;
     
     await timerCtrlr.saveSettings();  //  NOTE: Save to storage
-    timerCtrlr.pauseTimer();
-
-    if (timerCtrlr.isFocus) {
-      timerCtrlr.resetFocus();
-    } else {
-      timerCtrlr.resetBreak(timerCtrlr.isLongBreak);
-    }
+    timerCtrlr.applyLatestSettings();
 
     if (!mounted) return;   //  NOTE: Stops execution if widget is no longer in the widget tree (prevents crashes after async gaps)
 
@@ -152,7 +141,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
 
                   ElevatedButton(
-                    onPressed: () {
+                    onPressed: () async {
                       setState(() {
                         if (type == "Focus") {
                           focusMin = tempMin.clamp(minMinutes, maxMinutes);
@@ -166,6 +155,16 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         }
                       });
 
+                      timerCtrlr.focusMin = focusMin;
+                      timerCtrlr.focusSec = focusSec;
+
+                      timerCtrlr.shortBreakMin = shortBreakMin;
+                      timerCtrlr.shortBreakSec = shortBreakSec;
+
+                      timerCtrlr.longBreakMin = longBreakMin;
+                      timerCtrlr.longBreakSec = longBreakSec;
+
+                      await timerCtrlr.saveSettings();
                       Navigator.pop(context);
                     },
                     child: const Text("Done"),

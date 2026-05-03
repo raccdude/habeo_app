@@ -20,6 +20,13 @@ class _BreakSessionScreenState extends State<BreakSessionScreen> {
     super.initState();
     timerCtrlr.resetBreak(widget.isLong);
 
+    initBreak();
+  }
+
+  Future<void> initBreak() async {
+    await timerCtrlr.loadSettings();
+    timerCtrlr.applyLatestSettings();     
+    timerCtrlr.resetBreak(widget.isLong);
     timerCtrlr.startTimer(() {
       setState(() {});
     }, skipBreak);

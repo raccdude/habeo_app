@@ -32,13 +32,15 @@ class _HomeScreenState extends State<HomeScreen> {
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
 
-        onTap:(index) {
+        onTap:(index) async {
           setState(() {
             _selectedIndex = index;            
           });
 
           if (index == 3) {
-            TimerController.instance.loadSettings();
+            await TimerController.instance.loadSettings();     //  NOTE: Apply and updates remainingSeconds and ensures timer uses new durations
+            TimerController.instance.applyLatestSettings();
+            setState(() {});
           }
         },
 

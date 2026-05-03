@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/material.dart';
 import 'package:habeo_app/controllers/task_selection_controller.dart';
 import 'package:habeo_app/controllers/timer_controller.dart';
@@ -24,24 +26,30 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   @override
   void initState() {
     super.initState();
-
-    timerCtrlr.resetFocus();
   }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    
-    timerCtrlr.resetFocus();
+
+    reloadSettings();
   }
 
-  void start() {
+  Future<void> reloadSettings() async {
+    await timerCtrlr.loadSettings();
+    timerCtrlr.applyLatestSettings(); 
+    if (mounted) setState(() {});
+  }
+
+  void start() async {
     setState(() {
       sessionStarted = true;
     });
 
+    await timerCtrlr.loadSettings();    // NOTE: Get latest updated settings
+    timerCtrlr.applyLatestSettings();   //  NOTE: Always use latest config before starting timer
+    timerCtrlr.resetFocus();
     taskCtrlr.startSession();
-    timerCtrlr.applyLatestSettings();  //  NOTE: Always use latest config before starting timer
 
     timerCtrlr.startTimer(() => setState(() {}), onFinish);
   }
@@ -220,7 +228,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   }
 
 
-  //  START UI
+  //  ____________________ |  START UI  | ____________________
   Widget buildStartUI() {
     return Center(
       child: Column(
@@ -249,14 +257,14 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   }
 
 
-  //  SESSION UI
+  //  ____________________ |  SESSION UI  | ____________________
   Widget buildSessionUI() { 
     final theme = Theme.of(context);
     final primary = theme.colorScheme.primary;
     final surface = theme.colorScheme.surface;
     final onSurface = theme.colorScheme.onSurface;
     
-    // USED FOR THE WATER BG
+    //  NOTE: USED FOR THE WATER BG
     final progress = timerCtrlr.isFocus
         ? timerCtrlr.focusProgress
         : timerCtrlr.breakProgress;
@@ -494,7 +502,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
         }
       }
 
-      return false;  // NOTE: This prevents the task from being removed
+      return false;     //  NOTE: This prevents the task from being removed
     },
 
       child: AnimatedOpacity(
