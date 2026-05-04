@@ -9,6 +9,9 @@ import 'package:habeo_app/widgets/resume_session.dart';
 import 'package:habeo_app/widgets/start_focus_session.dart';
 import 'package:habeo_app/widgets/tasks_section.dart';
 import 'package:habeo_app/utils/spacing.dart';
+import 'package:flutter/material.dart';
+import 'package:habeo_app/widgets/notification_popups.dart';
+import 'package:habeo_app/models/notification_model.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -64,54 +67,53 @@ class _DashboardScreenState extends State<DashboardScreen> {
   }
 
   void showAddTaskDialog() {
-     showDialog(
+    showDialog(
       context: context,
       builder: (context) {
         return AlertDialog(
           title: const Text('Add Task'),
 
-          content: SingleChildScrollView(   // NOTE: Used to remove the "BOTTOM OVERFLOWED BY XX PIXELS" when typing on the task title
+          content: SingleChildScrollView(
+            // NOTE: Used to remove the "BOTTOM OVERFLOWED BY XX PIXELS" when typing on the task title
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 TextField(
                   controller: taskController,
-                  decoration: const InputDecoration(
-                    hintText: 'Enter task:',
-                  ),
+                  decoration: const InputDecoration(hintText: 'Enter task:'),
                 ),
 
                 Spacing(height: 12),
 
                 Center(
-                  child: DropdownMenu<PriorityLabel >(
+                  child: DropdownMenu<PriorityLabel>(
                     inputDecorationTheme: InputDecorationTheme(
-                    filled: true,
-                    fillColor: Color(0xFFEAE9FF),
-                              
-                    border: OutlineInputBorder(
-                      borderRadius: BorderRadius.circular(12),
-                      borderSide: BorderSide.none,
+                      filled: true,
+                      fillColor: Color(0xFFEAE9FF),
+
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.circular(12),
+                        borderSide: BorderSide.none,
+                      ),
                     ),
-                  ), 
 
                     initialSelection: selectedPriority,
-                  
+
                     onSelected: (value) {
                       setState(() {
                         selectedPriority = value!;
-                      }); 
+                      });
                     },
-                  
+
                     dropdownMenuEntries: PriorityLabel.values.map((value) {
-                      return DropdownMenuEntry(   
-                          value: value,
-                          label: formatEnum(value),
-                        );
-                      }).toList(),
-                    ),
+                      return DropdownMenuEntry(
+                        value: value,
+                        label: formatEnum(value),
+                      );
+                    }).toList(),
+                  ),
                 ),
-                
+
                 Spacing(height: 12),
 
                 GestureDetector(
@@ -126,7 +128,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     child: Text(
                       dueDate == null
                           ? 'Select due date'
-                          : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}'
+                          : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}',
                     ),
                   ),
                 ),
@@ -136,45 +138,45 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Center(
                   child: DropdownMenu<TaskStatus>(
                     initialSelection: selectedStatus,
-                  
+
                     onSelected: (value) {
                       setState(() {
                         selectedStatus = value!;
-                      }); 
+                      });
                     },
-                  
+
                     dropdownMenuEntries: TaskStatus.values.map((value) {
                       return DropdownMenuEntry(
-                              value: value,
-                              label: formatEnum(value),
-                            );
-                          }).toList(),
-                                              
+                        value: value,
+                        label: formatEnum(value),
+                      );
+                    }).toList(),
+
                     inputDecorationTheme: InputDecorationTheme(
                       filled: true,
                       fillColor: Color(0xFFEAE9FF),
-                                
+
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(12),
                         borderSide: BorderSide.none,
                       ),
-                    ), 
+                    ),
                   ),
                 ),
               ],
-            ), 
+            ),
           ),
 
           actions: [
             TextButton(
-              onPressed:() {
+              onPressed: () {
                 closeDialog();
-              } ,
+              },
               child: const Text('Cancel'),
             ),
 
             ElevatedButton(
-              onPressed:() async {
+              onPressed: () async {
                 String id = DateTime.now().toString();
                 String title = taskController.text;
                 DateTime createdAt = DateTime.now();
@@ -189,7 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   status: selectedStatus,
                   createdAt: createdAt,
                 );
-                
+
                 await taskManager.addTask(task);
 
                 setState(() {});
@@ -202,7 +204,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
       },
     );
   }
-  
+
   void showEditTaskDialog(Task task) {
     taskController.text = task.title;
     selectedPriority = task.priority;
@@ -219,9 +221,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             children: [
               TextField(
                 controller: taskController,
-                decoration: const InputDecoration(
-                  hintText: 'Enter task',
-                ),
+                decoration: const InputDecoration(hintText: 'Enter task'),
               ),
 
               Spacing(height: 12),
@@ -249,8 +249,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(
-                    dueDate == null ? 'Select due date' : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}',
-                  )
+                    dueDate == null
+                        ? 'Select due date'
+                        : '${dueDate!.year}-${dueDate!.month}-${dueDate!.day}',
+                  ),
                 ),
               ),
 
@@ -268,22 +270,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   return DropdownMenuEntry(
                     value: value,
                     label: formatEnum(value),
-                    );
+                  );
                 }).toList(),
               ),
-            ], 
+            ],
           ),
 
           actions: [
             TextButton(
-              onPressed:() {
+              onPressed: () {
                 closeDialog();
               },
               child: const Text('Cancel'),
             ),
 
             ElevatedButton(
-              onPressed:() async {
+              onPressed: () async {
                 task.title = taskController.text;
                 task.priority = selectedPriority;
                 task.dueDate = dueDate;
@@ -294,20 +296,20 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 closeDialog();
               },
               child: const Text('Save'),
-            )
-          ]
+            ),
+          ],
         );
       },
     );
   }
-  
+
   @override
   Widget build(BuildContext context) {
-    return Scaffold(  
+    return Scaffold(
       backgroundColor: Color(0xFFF7F6FF),
       appBar: AppBar(
         title: Text(
-          'Habeo', 
+          'Habeo',
           style: TextStyle(
             fontSize: 25,
             fontWeight: FontWeight.w500,
@@ -316,7 +318,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ),
         actions: [
           IconButton(
-            icon: const Icon(Icons.search), 
+            icon: const Icon(Icons.search),
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
@@ -324,7 +326,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.notifications), 
+            icon: const Icon(Icons.notifications),
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
@@ -332,7 +334,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.settings), 
+            icon: const Icon(Icons.settings),
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
@@ -342,35 +344,37 @@ class _DashboardScreenState extends State<DashboardScreen> {
         ],
       ),
 
-      body: SingleChildScrollView( // main dash sc
-          child: Column(
-            children: [
-              HeroSection(),
-              Spacing(height: 15),
-              QuoteSection(),
-              Spacing(height: 15),
-              CalendarSection(),
-              Spacing(height: 15),
-              ProgressSection(),
-              Spacing(height: 15),
-              ResumeSession(), // only show if con is true
-              Spacing(height: 15),
-              TasksSection(
-                onTaskTap: (task) {
-                  showEditTaskDialog(task);
-                },
-                onUpdate: refreshUI,
-              ),
-              Spacing(height: 5), 
-              StartFocusSession(),
-              Spacing(height: 30),
-            ],
-          ),
+      body: SingleChildScrollView(
+        // main dash sc
+        child: Column(
+          children: [
+            HeroSection(),
+            Spacing(height: 15),
+            QuoteSection(),
+            Spacing(height: 15),
+            CalendarSection(),
+            Spacing(height: 15),
+            ProgressSection(),
+            Spacing(height: 15),
+            ResumeSession(), // only show if con is true
+            Spacing(height: 15),
+            TasksSection(
+              onTaskTap: (task) {
+                showEditTaskDialog(task);
+              },
+              onUpdate: refreshUI,
+            ),
+            Spacing(height: 5),
+            StartFocusSession(),
+            Spacing(height: 30),
+          ],
         ),
-      
-      floatingActionButton: SizedBox( // c fba
+      ),
+
+      floatingActionButton: SizedBox(
+        // c fba
         height: 50,
-        width: 50, 
+        width: 50,
         child: FloatingActionButton(
           shape: CircleBorder(),
           onPressed: () {

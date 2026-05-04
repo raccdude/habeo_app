@@ -1,6 +1,9 @@
 import 'dart:async';
-
+import 'package:flutter/material.dart'; // Added for context support
 import 'package:shared_preferences/shared_preferences.dart';
+import '../widgets/notification_popups.dart'; // Added import
+import '../models/notification_model.dart'; // Added import
+import '../main.dart'; // To access navigatorKey
 
 class TimerController {
   TimerController._internal();
@@ -9,7 +12,7 @@ class TimerController {
   //  NOTE: default timers
   int focusMin = 25;
   int focusSec = 0;
-  int shortBreakMin = 5; 
+  int shortBreakMin = 5;
   int shortBreakSec = 0;
   int longBreakMin = 30;
   int longBreakSec = 0;
@@ -34,7 +37,7 @@ class TimerController {
   }
 
   void startTimer(void Function() onTick, void Function() onFinish) {
-    _timer?.cancel();  // NOTE: To stop/cancel any existing timer before starting new timer
+    _timer?.cancel();
     isRunning = true;
 
     _endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
@@ -48,6 +51,23 @@ class TimerController {
         remainingSeconds = 0;
         timer.cancel();
         isRunning = false;
+
+        // --- DYNAMIC NOTIFICATION TRIGGER ---
+        final context = navigatorKey.currentContext;
+        if (context != null) {
+          final finishNotif = NotificationModel(
+            id: DateTime.now().toString(),
+            title: isFocus ? "Focus Session Done!" : "Break Time Over!",
+            message: isFocus
+                ? "Time to take a well-deserved break."
+                : "Ready to focus again?",
+            type: NotificationType.sessionReminder,
+            timestamp: DateTime.now(),
+          );
+          showTopNotification(context, finishNotif);
+        }
+        // -------------------------------------
+
         onTick();
         onFinish();
         return;
@@ -60,7 +80,7 @@ class TimerController {
   void pauseTimer() {
     _timer?.cancel();
     isRunning = false;
-    
+
     if (_endTime != null) {
       remainingSeconds = _endTime!.difference(DateTime.now()).inSeconds;
     }
@@ -69,9 +89,9 @@ class TimerController {
   void resetFocus() {
     _timer?.cancel();
     isRunning = false;
-    
+
     remainingSeconds = (focusMin * 60) + focusSec;
-    
+
     isFocus = true;
     _endTime = null;
   }
@@ -93,8 +113,8 @@ class TimerController {
   void nextSession() {
     sessionCount++;
 
-    if (sessionCount >= sessionsPerCycle) {  //  NOTE: Reset after long break
-      sessionCount = 0;     
+    if (sessionCount >= sessionsPerCycle) {
+      sessionCount = 0;
     }
   }
 
@@ -109,7 +129,11 @@ class TimerController {
   }
 
   void applyLatestSettings() {
-    remainingSeconds = isFocus ? (focusMin * 60) + focusSec : isLongBreak ? (longBreakMin * 60) + longBreakSec : (shortBreakMin * 60) + shortBreakSec;
+    remainingSeconds = isFocus
+        ? (focusMin * 60) + focusSec
+        : isLongBreak
+        ? (longBreakMin * 60) + longBreakSec
+        : (shortBreakMin * 60) + shortBreakSec;
   }
 
   Future<void> saveSettings() async {
@@ -142,15 +166,13 @@ class TimerController {
     sessionsPerCycle = prefs.getInt('sessionsPerCycle') ?? 4;
   }
 
-
-  // _______________________ | FOR WATER BACKGROUND FILL | _______________________
   double get focusProgress {
     final total = (focusMin * 60) + focusSec;
     if (total == 0) return 0;
 
     return 1 - (remainingSeconds / total);
   }
-  
+
   double get breakProgress {
     final total = isLongBreak
         ? (longBreakMin * 60) + longBreakSec
@@ -161,16 +183,13 @@ class TimerController {
     return 1 - (remainingSeconds / total);
   }
 
-
-  //  _______________________ | FOR SESSION TIMERS | _______________________
   String formatTimer() {
     final minutes = remainingSeconds ~/ 60;
     final seconds = remainingSeconds % 60;
-    return '${minutes.toString().padLeft(2,'0')}:${seconds.toString().padLeft(2,'0')}';
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 
-  //  FOR SETTINGS SCREEN
   String formatTimeStatic(int minutes, int seconds) {
-    return '${minutes.toString().padLeft(2,'0')}:${seconds.toString().padLeft(2,'0')}';
+    return '${minutes.toString().padLeft(2, '0')}:${seconds.toString().padLeft(2, '0')}';
   }
 }

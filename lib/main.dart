@@ -2,14 +2,24 @@ import 'package:flutter/material.dart';
 import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:habeo_app/screens/notifications_screen.dart';
+import 'package:habeo_app/widgets/notification_popups.dart';
+import 'package:habeo_app/models/notification_model.dart';
+
+// GLOBAL KEY FOR DYNAMIC POPUPS
+final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
+
   await Hive.initFlutter();
+
+  // Hive Adapters Registration
   Hive.registerAdapter(TaskAdapter());
   Hive.registerAdapter(PriorityLabelAdapter());   // these two were added since we are using enum for prioritty and task status and Hive cannot store enum
   Hive.registerAdapter(TaskStatusAdapter());
 
+  // Hive Boxes - Dito nakatago ang task list mo para sa "Task Box" functionality
   await Hive.openBox<Task>('tasksBox');
   await Hive.openBox<Task>('trashBox');
 
@@ -26,34 +36,27 @@ class HabeoApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      // CRITICAL: NavigatorKey allows popups from the TimerController
+      navigatorKey: navigatorKey,
+
       debugShowCheckedModeBanner: false,
 
       theme: ThemeData(
         colorScheme: const ColorScheme.light(
           primary: Color(0xFF6C63FF), // SOFT INDIGO
           onPrimary: Color(0xFFEAE9FF), // INSIDE UI
-          
           secondary: Color(0xFF4ECDC4), // ACCENT
           onSecondary: Color(0xFFFFCBB5), // INSIDE UI
-          
-          // COLORS
-          //  0xFFFFCBB5 - NEUTRAL ORANGE
-          //  0xFFEAE9FF - NEUTRAL INDIGO
-          //  0xFF9990ff - LIGHT INDIGO
-          //  0xFFFF8C69 - CONTRAST ORANGE
-          //  0xFFF7F6FF - SCAFFOLD 
-          //  0xFF1E1B4B - DARK BLUE TEXT
-          //  0xFFFF6B6B - HIGH PRIORITY
-          //  0xFFFFB347 - MEDIUM PRIORITY
-          //  0xFF52C97A - LOW PRIORITY
-
-          surface: Colors.white, // BG WIDGETS ( APP BAR, CONTAINERS )
+          surface: Colors.white, // BG WIDGETS
           onSurface: Color(0xFF6E6A8A), // TEXTS, ICONS
         ),
       ),
-      
-      home: const HomeScreen(),  
+
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const HomeScreen(),
+        '/notifications': (context) => const NotificationsScreen(),
+      },
     );
   }
 }
-
