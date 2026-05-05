@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:habeo_app/models/task.dart';
+import 'package:habeo_app/screens/notifications_screen.dart';
+import 'package:habeo_app/screens/settings_screen.dart';
 import 'package:habeo_app/utils/task_manager.dart';
 import 'package:habeo_app/widgets/calendar_section.dart';
 import 'package:habeo_app/widgets/hero_section.dart';
@@ -9,9 +11,8 @@ import 'package:habeo_app/widgets/resume_session.dart';
 import 'package:habeo_app/widgets/start_focus_session.dart';
 import 'package:habeo_app/widgets/tasks_section.dart';
 import 'package:habeo_app/utils/spacing.dart';
-import 'package:flutter/material.dart';
-import 'package:habeo_app/widgets/notification_popups.dart';
-import 'package:habeo_app/models/notification_model.dart';
+import 'package:habeo_app/widgets/notification_popups.dart'; // UNSUSED
+import 'package:habeo_app/models/notification_model.dart'; // UNSUSED
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -330,7 +331,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
-              // apply logic when pressed | lian
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => NotificationsScreen(),)
+              );
             },
           ),
           IconButton(
@@ -338,14 +342,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
-              // apply logic when pressed | debs
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => SettingsScreen()),
+              );
             },
           ),
         ],
       ),
 
       body: SingleChildScrollView(
-        // main dash sc
         child: Column(
           children: [
             HeroSection(),
@@ -372,7 +378,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
 
       floatingActionButton: SizedBox(
-        // c fba
         height: 50,
         width: 50,
         child: FloatingActionButton(
