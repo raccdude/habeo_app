@@ -3,7 +3,8 @@
 import 'package:flutter/material.dart';
 
 class QuoteSection extends StatelessWidget {
-  const QuoteSection({super.key});
+  final bool showContainer;
+  const QuoteSection({super.key, this.showContainer = true});
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +37,13 @@ class QuoteSection extends StatelessWidget {
 
     final String todayQuote = quotes[index];
 
+    final textWidget = Text(
+      '"$todayQuote"',
+      style: TextStyle(
+        fontStyle: FontStyle.italic,
+      ),
+    );
+
     //final String nowQuote = quotes[Random().nextInt(quotes.length)]; random gen
 
     /* IMPLEMENT FUTURE - category based 
@@ -49,6 +57,9 @@ class QuoteSection extends StatelessWidget {
       };
     }
     */
+    if (!showContainer) {
+      return textWidget;
+    }
 
     return Container(
       height: 75,
@@ -60,18 +71,13 @@ class QuoteSection extends StatelessWidget {
           color: const Color(0xFFEAE9FF),
           width: 1.5,
         ),
-
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
         child: Row(
           children: [
             Expanded(
-              child: Text('"$todayQuote"',
-              style: TextStyle(
-                fontStyle: FontStyle.italic,
-                ),
-              ),
+              child: textWidget,
             ),
           ],
         ),

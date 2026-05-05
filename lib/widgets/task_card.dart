@@ -29,7 +29,7 @@ class TaskCard extends StatelessWidget {
   Color getTextColor(TaskStatus status) { // update later
     return switch (status) {
       TaskStatus.pending => const Color(0xFFC7932B),
-      TaskStatus.ongoing => const Color(0xFF6C63FF),
+      TaskStatus.ongoing => const Color(0xFF6C63FF), 
       TaskStatus.completed => Color(0xFF6C63FF),
     };
   }

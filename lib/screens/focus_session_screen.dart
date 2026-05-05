@@ -4,6 +4,7 @@ import 'package:habeo_app/controllers/timer_controller.dart';
 import 'package:habeo_app/screens/break_session_screen.dart';
 import 'package:habeo_app/utils/spacing.dart';
 import 'package:habeo_app/utils/task_manager.dart';
+import 'package:habeo_app/widgets/quote_section.dart';
 import 'package:habeo_app/widgets/water_background.dart';
 import 'package:habeo_app/widgets/task_card.dart';
 import 'package:habeo_app/models/task.dart';
@@ -16,7 +17,7 @@ class FocusSessionScreen extends StatefulWidget {
 }
 
 class _FocusSessionScreenState extends State<FocusSessionScreen> {
-  final timerCtrlr = TimerController.instance;
+  final timerCtrlr = TimerController.instance; 
   final taskCtrlr = TaskSelectionController.instance;
 
   bool sessionStarted = false;
@@ -123,7 +124,15 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
               content: SizedBox(
                 height: 250,
                 width: double.maxFinite,
-                child: ListView.builder(
+                child: allTasks.isEmpty ? Center(
+                  child: Text(
+                    "No available tasks",
+                    style: TextStyle(
+                      color: Colors.grey,
+                      fontSize: 16,
+                    ),
+                  ),
+                ) : ListView.builder(
                   itemCount: allTasks.length,
                   itemBuilder: (context, index) {
                     final task = allTasks[index];
@@ -262,23 +271,40 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
+          const Spacing(height: 200),
 
-          // I'll add an image/ animation/ icon here
-
-          const Spacing(height: 500),
-
-          ElevatedButton(
-            onPressed: () async {
-              await openTaskDialog();
-              if (taskCtrlr.tasks.isNotEmpty) {
-                startSession();
-              }
-            },
-            style: ElevatedButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 16),
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
+                  blurRadius: 20,
+                  spreadRadius: 2,
+                ),
+              ],
             ),
-            child: const Text("START"),
+            child: ElevatedButton(
+              onPressed: () async {
+                await openTaskDialog();
+                if (taskCtrlr.tasks.isNotEmpty) {
+                  startSession();
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                shape: const CircleBorder(),
+                padding: const EdgeInsets.all(45),
+              ),
+              child: const Icon(
+                Icons.play_arrow,
+                size: 60,
+              ),
+            ),
           ),
+
+          const Spacing(height: 200),
+
+          QuoteSection(showContainer: false),
         ],
       ),
     );

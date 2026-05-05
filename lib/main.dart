@@ -7,6 +7,7 @@ import 'package:habeo_app/screens/notifications_screen.dart';
 import 'package:habeo_app/widgets/notification_popups.dart'; // UNSUSED
 import 'package:habeo_app/models/notification_model.dart'; // UNSUSED
 
+
 // GLOBAL KEY FOR DYNAMIC POPUPS
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
@@ -30,7 +31,8 @@ void main() async {
   //await tasksBox.clear();
   //await trashBox.clear();
   
-  runApp(const HabeoApp());
+  runApp(const HabeoApp()
+    );                            
 }
 
 class HabeoApp extends StatelessWidget {
