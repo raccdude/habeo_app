@@ -8,7 +8,7 @@ import 'package:hive_flutter/hive_flutter.dart';
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
   final VoidCallback onUpdate;
-  const TasksSection({super.key, required this.onTaskTap, required this.onUpdate, });
+  const TasksSection({super.key, required this.onTaskTap, required this.onUpdate,});
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
@@ -62,13 +62,15 @@ class _TasksSectionState extends State<TasksSection> {
               ),
             ],
           ),
-      
+
+          // ALL TASKS ──────────────────────────────────────────────────────────────
+          
           Row(
             children: [
               SizedBox(
                 height: 30,
                 width: 40,
-                child: TextButton( // ALL
+                child: TextButton(
                   onPressed:() {
                     setState(() => selectedStatus = 'All');
                   },
@@ -87,72 +89,84 @@ class _TasksSectionState extends State<TasksSection> {
                 ),
               ),
 
-              Spacing(width: 12),
+              Spacing(width: 10),
 
-              SizedBox(
-                height: 30,
-                width: 80,
-                child: TextButton( // ONGOING
-                  onPressed:() {
-                    setState(() => selectedStatus = 'Ongoing');
-                  },
-                  style: TextButton.styleFrom(
-                    backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.all(5),
-                  ),
-                  child: const Text(
-                    'Ongoing',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
+              // ONGOING ──────────────────────────────────────────────────────────────
+
+              Expanded(
+                child: SizedBox(
+                  height: 30,
+                  width: 80,
+                  child: TextButton( 
+                    onPressed:() {
+                      setState(() => selectedStatus = 'Ongoing');
+                    },
+                    style: TextButton.styleFrom(
+                      backgroundColor: Color(0xFFEAE9FF),
+                      padding: EdgeInsets.all(5),
                     ),
-                  ),
-                ),
-              ),
-          
-              Spacing(width: 12),
-          
-              SizedBox(
-                height: 30,
-                width: 80,
-                child: TextButton( // PENDING
-                  onPressed:() {
-                    setState(() => selectedStatus = 'Pending');
-                  },
-                  style: TextButton.styleFrom(
-                    backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.all(5),
-                  ),
-                  child: Center(
                     child: const Text(
-                      'Pending',
+                      'Ongoing',
                       style: TextStyle(
                         fontSize: 14,
                         fontWeight: FontWeight.w400,
-                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+          
+              Spacing(width: 10),
+
+              // PENDING TASKS ──────────────────────────────────────────────────────────────
+
+              Expanded(
+                child: SizedBox(
+                  height: 30,
+                  width: 80,
+                  child: TextButton( 
+                    onPressed:() {
+                      setState(() => selectedStatus = 'Pending');
+                    },
+                    style: TextButton.styleFrom(
+                      backgroundColor: Color(0xFFEAE9FF),
+                      padding: EdgeInsets.all(5),
+                    ),
+                    child: Center(
+                      child: const Text(
+                        'Pending',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w400,
+                          ),
+                      ),
                     ),
                   ),
                 ),
               ),
           
               Spacing(width: 12),
-          
-              SizedBox(
-                height: 30,
-                width: 100,
-                child: TextButton( // COMPLETED
-                  onPressed:() {
-                    setState(() => selectedStatus = 'Completed');
-                  },
-                  style: TextButton.styleFrom(
-                    backgroundColor: Color(0xFFEAE9FF),
-                    padding: EdgeInsets.all(5),
-                  ),
-                  child: const Text(
-                    'Completed',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w400,
+
+              // COMPLETED TASKS ──────────────────────────────────────────────────────────────
+
+              Expanded(
+                child: SizedBox(
+                  height: 30,
+                  width: 100,
+                  child: TextButton( 
+                    onPressed:() {
+                      setState(() => selectedStatus = 'Completed');
+                    },
+                    style: TextButton.styleFrom(
+                      backgroundColor: Color(0xFFEAE9FF),
+                      padding: EdgeInsets.all(5),
+                    ),
+                    child: const Text(
+                      'Completed',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.w400,
+                      ),
                     ),
                   ),
                 ),
@@ -160,7 +174,9 @@ class _TasksSectionState extends State<TasksSection> {
             ],
           ),
       
-          Spacing(height: 12),  // after build
+          Spacing(height: 12),  
+
+          // TASK CARD DISPLAY ──────────────────────────────────────────────────────────────
           
           if (filteredTasks.isEmpty)
             const Center(

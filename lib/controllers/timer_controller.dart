@@ -29,7 +29,7 @@ class TimerController {
   bool isFocus = true;
   Timer? _timer;
   DateTime? endTime;
-
+  
   List<Map<String, dynamic>> tasks = [];
 
   bool get isLongBreak {

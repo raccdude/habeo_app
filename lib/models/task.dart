@@ -17,10 +17,10 @@ enum PriorityLabel {
 @HiveType(typeId: 2)
 enum TaskStatus {
   @HiveField(0)
-  pending,
+  ongoing,
 
   @HiveField(1)
-  ongoing,
+  pending,
 
   @HiveField(2)
   completed,

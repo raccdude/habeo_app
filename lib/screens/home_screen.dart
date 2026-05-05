@@ -18,7 +18,6 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
 
-  // Added NotificationsScreen back to the list
   final List<Widget> _screens = [
     const DashboardScreen(), // INDEX 0
     const TaskHistoryScreen(), // INDEX 1
