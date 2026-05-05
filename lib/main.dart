@@ -3,8 +3,8 @@ import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:habeo_app/screens/notifications_screen.dart';
-import 'package:habeo_app/widgets/notification_popups.dart';
-import 'package:habeo_app/models/notification_model.dart';
+import 'package:habeo_app/widgets/notification_popups.dart'; // UNSUSED
+import 'package:habeo_app/models/notification_model.dart'; // UNSUSED
 
 // GLOBAL KEY FOR DYNAMIC POPUPS
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();

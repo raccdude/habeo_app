@@ -20,11 +20,11 @@ class _HomeScreenState extends State<HomeScreen> {
 
   // Added NotificationsScreen back to the list
   final List<Widget> _screens = [
-    const DashboardScreen(),
-    const TaskHistoryScreen(),
-    const FocusSessionScreen(),
-    const NotificationsScreen(), // Index 3
-    const SettingsScreen(), // Index 4
+    const DashboardScreen(), // INDEX 0
+    const TaskHistoryScreen(), // INDEX 1
+    const FocusSessionScreen(), // INDEX 2
+    const NotificationsScreen(), // INDEX 3
+    const SettingsScreen(), // INDEX 4
   ];
 
   @override
@@ -32,6 +32,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: _screens[_selectedIndex],
 
+      /*
       // Temporary Floating Action Button to test the popup
       floatingActionButton: _selectedIndex == 0
           ? FloatingActionButton(
@@ -43,6 +44,7 @@ class _HomeScreenState extends State<HomeScreen> {
               child: const Icon(Icons.notification_add, color: Colors.white),
             )
           : null,
+          */
 
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
@@ -63,24 +65,26 @@ class _HomeScreenState extends State<HomeScreen> {
         },
 
         items: const [
-          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
-          BottomNavigationBarItem(icon: Icon(Icons.task), label: 'Tasks'),
-          BottomNavigationBarItem(icon: Icon(Icons.timer), label: 'Session'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.home),
+            label: 'Home'
+          ),
+          
+          BottomNavigationBarItem( // PLACEHOLDER MIGHT NOT BE IMPLEMENTED
+            icon: Icon(Icons.task),
+            label: 'Tasks',
+          ),
+          
+          BottomNavigationBarItem(
+            icon: Icon(Icons.timer),
+            label: 'Session',
+          ),
+
           BottomNavigationBarItem(
             icon: Icon(Icons.notifications),
             label: 'Inbox',
           ),
 
-          BottomNavigationBarItem(
-            icon: Icon(Icons.task),
-            label: 'Tasks',
-          ),
-
-          BottomNavigationBarItem(
-            icon: Icon(Icons.timer),
-            label: 'Session',
-          ),
-          
           BottomNavigationBarItem(
             icon: Icon(Icons.settings),
             label: 'Settings',

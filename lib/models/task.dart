@@ -31,8 +31,6 @@ String formatEnum(Enum value) {
   return name[0].toUpperCase() + name.substring(1);
 }
 
-
-
 @HiveType(typeId: 0)
 class Task extends HiveObject {
   @HiveField(0)
