@@ -25,7 +25,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   void initState() {
     super.initState();
   }
-
+ 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -39,7 +39,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     if (mounted) setState(() {});
   }
 
-  void start() async {
+  void startSession() async {
     setState(() {
       sessionStarted = true;
     });
@@ -56,7 +56,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     timerCtrlr.pauseTimer();
     timerCtrlr.isFocus = false;
     bool longBreak = timerCtrlr.sessionCount == timerCtrlr.sessionsPerCycle - 1;
-    
+
     Navigator.push(
       context,
       MaterialPageRoute(
@@ -84,7 +84,6 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     }
   }
 
-
   void endSessionEarly() {    // NOTE: End when all selected tasks are completed.
     timerCtrlr.pauseTimer();
 
@@ -93,25 +92,29 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     });
 
     timerCtrlr.isFocus = false;
-
     bool longBreak = timerCtrlr.sessionCount == timerCtrlr.sessionsPerCycle - 1;
 
     Navigator.push(
       context,
       MaterialPageRoute(
         builder: (_) => BreakSessionScreen(isLong: longBreak),
-      ),).then((_) {
+      ),
+    ).then((_) {
         setState(() {});
-      });
+      }
+    );
   }
 
 
   Future<void> openTaskDialog() async {
+    final theme = Theme.of(context);
+    final primary = theme.colorScheme.primary;
+
     final result = await showDialog<List<Task>>(
       context: context,
       builder: (context) {
         final allTasks = taskManager.tasks.where((t) => t.status != TaskStatus.completed).toList();
-        List<Task> tempSelected = List.from(taskCtrlr.tasks);
+        List<Task> tempSelected = [];
 
         return StatefulBuilder(
           builder: (context, setStateDialog) {
@@ -127,27 +130,47 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
                     final isCompleted = task.status == TaskStatus.completed;
                     final isSelected = tempSelected.any((t) => t.id == task.id);
 
-                    return CheckboxListTile(
-                      value: isSelected,
-                      title: Text(
-                        task.title,
-                        style: TextStyle(
-                          color: isCompleted ? Colors.grey : null,
-                        ),
-                      ),
-                      onChanged: isCompleted
-                          ? null
-                          : (value) {
-                              setStateDialog(() {
-                                if (value == true) {
-                                  if (!tempSelected.any((t) => t.id == task.id)) {
-                                    tempSelected.add(task);
-                                  }
-                                } else {
+                    return GestureDetector(
+                        onTap: isCompleted ? null : () {        
+                              setStateDialog(() {       //  NOTE: This shows the uncompleted tasks
+                                if (isSelected) {
                                   tempSelected.removeWhere((t) => t.id == task.id);
+                                } else {
+                                  tempSelected.add(task);
                                 }
                               });
                             },
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        margin: const EdgeInsets.only(bottom: 10),
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(24),
+                          
+                          //  HIHGHLIGHT SELCTED TASKS
+                          border: isSelected ? Border.all(
+                            color: primary,
+                            width: 2,
+                          ) : Border.all(
+                            color: Colors.transparent,
+                          ),
+                          boxShadow: isSelected ? [ BoxShadow(
+                            color: primary.withValues(alpha: 1.5),
+                            offset: Offset(0, 3),
+                            blurRadius: 10,
+                          )] : [],
+                        ),
+
+                        //  GREY OUT UNSELECTE TASKSS
+                        child: AnimatedOpacity(
+                          opacity: isSelected ? 1.0 : 0.4,
+                          duration: Duration(milliseconds: 200),
+                          child: TaskCard(
+                            task: task,
+                            onTap: null,
+                            showStatus: true,
+                          ),
+                        ),
+                      ),
                     );
                   },
                 ),
@@ -178,7 +201,14 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     return Scaffold(
       backgroundColor: Color(0xFFF7F6FF),
       appBar: AppBar( // for debugging only, ill be using this for a while
-        title: const Text('Focus Time'), 
+        title: const Text(
+          'FOCUS',
+          style: TextStyle(
+            fontWeight: FontWeight.bold,
+            letterSpacing: 1.5,
+          ),
+        ),
+        centerTitle: true,
       ),
       body: SafeArea(
         child: sessionStarted ? buildSessionUI() : buildStartUI(),
@@ -241,7 +271,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
             onPressed: () async {
               await openTaskDialog();
               if (taskCtrlr.tasks.isNotEmpty) {
-                start();
+                startSession();
               }
             },
             style: ElevatedButton.styleFrom(
@@ -264,20 +294,16 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     
     //  NOTE: USED FOR THE WATER BG
     final progress = timerCtrlr.isFocus
-        ? timerCtrlr.focusProgress
-        : timerCtrlr.breakProgress;
-
-    final pending = taskCtrlr.tasks
-      .where((t) => t.status == TaskStatus.pending)
-      .toList();
+      ? timerCtrlr.focusProgress
+      : timerCtrlr.breakProgress;
 
     final ongoing = taskCtrlr.tasks
-    .where((t) => t.status == TaskStatus.ongoing)
-    .toList();
+      .where((t) => t.status == TaskStatus.ongoing && t != taskCtrlr.currentTask)     //  NOTE: Exclue current task so I can use it on "currently working on" + task widget
+      .toList();
 
     final completed = taskCtrlr.tasks
-        .where((t) => t.status == TaskStatus.completed)
-        .toList();
+      .where((t) => t.status == TaskStatus.completed)
+      .toList();
     
     final cycles = timerCtrlr.sessionsPerCycle;
 
@@ -341,17 +367,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
               ),
             ),
 
-            const Spacing(height: 10),
-
-            Text(
-              "FOCUS SESSION",
-              style: TextStyle(
-                fontSize: 16,
-                color: onSurface,
-              ),
-            ),
-
-            const Spacing(height: 20),
+            const Spacing(height: 30),
 
             Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -415,29 +431,55 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
                       padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
                         color: surface,
-                        border: Border.all(color: Colors.grey),
-                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(
+                          color: primary, 
+                          width: 2),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [
+                          BoxShadow(
+                            color: primary.withValues(alpha: 0.15),    //  NOTE: FOR SOFT GLOW ON THE CURRENT TASK
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
+                          ),
+                        ]
                       ),
-                      child: Text(
-                        "Currently working on:\n${taskCtrlr.currentTask?.title ?? "No Task"}",
-                        style: TextStyle(color: onSurface),
+                      
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "CURRENT TASK",
+                            style: TextStyle(
+                              color: primary,
+                              fontSize: 15,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+
+                          const SizedBox(height: 10),
+
+                          if (taskCtrlr.currentTask != null)
+                            buildTaskTile(taskCtrlr.currentTask!)
+                          else
+                            Text(
+                              "No Task",
+                              style: TextStyle(
+                                color: onSurface.withValues(alpha: 0.6),
+                              ),
+                            ),
+                        ],
                       ),
                     ),
                     
                     const Spacing(height: 12),
 
-                    if (pending.isNotEmpty) ...[
-                      ...buildSection("Pending", pending),
-                      const Spacing(height: 12),
-                    ],
-
                     if (ongoing.isNotEmpty) ...[
-                      ...buildSection("Ongoing", ongoing),
+                      ...buildSection("ONGOING", ongoing),
                       const Spacing(height: 12),
                     ],
                     
                     if (completed.isNotEmpty) ...[
-                      ...buildSection("Completed", completed),
+                      ...buildSection("COMPLETED", completed),
                     ],
                   ],
                 ),
@@ -513,6 +555,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
             TaskCard(
               task: task,
               onTap: isCurrent ? () {} : null,
+              showStatus: false,   /// TEMPO - MIGHT REMOVE LATER
             ),
 
             if (!isCurrent)

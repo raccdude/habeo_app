@@ -87,11 +87,11 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
     int maxMinutes;
 
     if (type == "Focus") {
-      minMinutes = 30;
+      minMinutes = 25;
       maxMinutes = 90;
       tempMin = focusMin.clamp(minMinutes, maxMinutes);
       tempSec = focusSec;
-    } else if (type == "Short") {
+    } else if (type == "Short Break") {
       minMinutes = 5;
       maxMinutes = 30;
       tempMin = shortBreakMin.clamp(minMinutes, maxMinutes);
@@ -116,7 +116,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
               child: Column(
                 children: [
                   Text(
-                    "$type Time",
+                    "$type Timer",
                     style: const TextStyle(fontWeight: FontWeight.bold),
                   ),
 
@@ -139,7 +139,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
                         if (type == "Focus") {
                           focusMin = tempMin.clamp(minMinutes, maxMinutes);
                           focusSec = tempSec.clamp(0, 59);
-                        } else if (type == "Short") {
+                        } else if (type == "Short Break") {
                           shortBreakMin = tempMin.clamp(minMinutes, maxMinutes);
                           shortBreakSec = tempSec.clamp(0, 59);
                         } else {
@@ -326,13 +326,13 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
             navigationTile(
               "Short break timer",
               timerCtrlr.formatTimeStatic(shortBreakMin, shortBreakSec),
-              () => openTimePicker("Short"),
+              () => openTimePicker("Short Break"),
             ),
 
             navigationTile(
               "Long break timer",
               timerCtrlr.formatTimeStatic(longBreakMin, longBreakSec),
-              () => openTimePicker("Long"),
+              () => openTimePicker("Long Break"),
             ),
             navigationTile("Sessions per cycle", timerCtrlr.sessionsPerCycle.toString(), openSessionPicker),
           ]),
