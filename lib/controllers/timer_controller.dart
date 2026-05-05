@@ -9,7 +9,7 @@ class TimerController {
   //  NOTE: default timers
   int focusMin = 25;
   int focusSec = 0;
-  int shortBreakMin = 5; 
+  int shortBreakMin = 5;
   int shortBreakSec = 0;
   int longBreakMin = 30;
   int longBreakSec = 0;
@@ -60,7 +60,7 @@ class TimerController {
   void pauseTimer() {
     _timer?.cancel();
     isRunning = false;
-    
+
     if (endTime != null) {
       remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;
     }
@@ -69,9 +69,9 @@ class TimerController {
   void resetFocus() {
     _timer?.cancel();
     isRunning = false;
-    
+
     remainingSeconds = (focusMin * 60) + focusSec;
-    
+
     isFocus = true;
     endTime = null;
   }
@@ -94,7 +94,7 @@ class TimerController {
     sessionCount++;
 
     if (sessionCount >= sessionsPerCycle) {  //  NOTE: Reset after long break
-      sessionCount = 0;     
+      sessionCount = 0;
     }
   }
 
@@ -133,26 +133,26 @@ class TimerController {
   }
 
   Future<void> loadSettings() async {
-    final box = Hive.box<TimerModel>('timerBox');
-    final model = box.get('timer');
+      final box = Hive.box<TimerModel>('timerBox');
+      final model = box.get('timer');
 
     if (model != null) {
-    focusMin = model.focusMin;
-    focusSec = model.focusSec;
+      focusMin = model.focusMin;
+      focusSec = model.focusSec;
 
-    shortBreakMin = model.shortBreakMin;
-    shortBreakSec = model.shortBreakSec;
+      shortBreakMin = model.shortBreakMin;
+      shortBreakSec = model.shortBreakSec;
 
-    longBreakMin = model.longBreakMin;
-    longBreakSec = model.longBreakSec;
+      longBreakMin = model.longBreakMin;
+      longBreakSec = model.longBreakSec;
 
-    remainingSeconds = model.remainingSeconds;
+      remainingSeconds = model.remainingSeconds;
 
-    sessionsPerCycle = model.sessionsPerCycle;
-    sessionCount = model.sessionCount;
+      sessionsPerCycle = model.sessionsPerCycle;
+      sessionCount = model.sessionCount;
 
-    isFocus = model.isFocus;
-    isRunning = model.isRunning;
+      isFocus = model.isFocus;
+      isRunning = model.isRunning;
     endTime = model.endTime;
     } else {
     focusMin = 25;
@@ -173,7 +173,7 @@ class TimerController {
 
     return 1 - (remainingSeconds / total);
   }
-  
+
   double get breakProgress {
     final total = isLongBreak
         ? (longBreakMin * 60) + longBreakSec
