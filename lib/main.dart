@@ -55,11 +55,8 @@ class HabeoApp extends StatelessWidget {
         ),
       ),
 
-      initialRoute: '/',
-      routes: {
-        '/': (context) => const HomeScreen(),
-        '/notifications': (context) => const NotificationsScreen(),
-      },
+      home: const HomeScreen(),
+   
     );
   }
 }
