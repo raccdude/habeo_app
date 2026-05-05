@@ -8,7 +8,12 @@ import 'package:hive_flutter/hive_flutter.dart';
 class TasksSection extends StatefulWidget {
   final Function(Task) onTaskTap;
   final VoidCallback onUpdate;
-  const TasksSection({super.key, required this.onTaskTap, required this.onUpdate,});
+
+  const TasksSection({
+    super.key, 
+    required this.onTaskTap, 
+    required this.onUpdate,
+  });
 
   @override
   State<TasksSection> createState() => _TasksSectionState();
@@ -31,8 +36,8 @@ class _TasksSectionState extends State<TasksSection> {
               return formatEnum(task.status) == selectedStatus;
             }).toList();
     
-    debugPrint('Tasks: ${taskManager.tasks.length}');
-    debugPrint('Trash: ${taskManager.trash.length}');
+    debugPrint('Tasks: ${taskManager.tasks.length}'); // TEMPO DEBUG 
+    debugPrint('Trash: ${taskManager.trash.length}'); // TEMPO DEBUG
 
     return Container(
       margin: const EdgeInsets.symmetric(horizontal: 20),
@@ -74,16 +79,25 @@ class _TasksSectionState extends State<TasksSection> {
                   onPressed:() {
                     setState(() => selectedStatus = 'All');
                   },
+
                   style: TextButton.styleFrom(
-                    backgroundColor: const Color(0xFFEAE9FF),
+                    backgroundColor: selectedStatus == 'All'
+                        ? Theme.of(context).colorScheme.primary
+                        : Color(0xFFEAE9FF),
                     padding: EdgeInsets.all(5),
                   ),
-                  child: const Text(
+
+                  child: Text(
                     'All',
                     style: TextStyle(
                       fontSize: 14,
-                      fontWeight: FontWeight.w400,
-                    )
+                      fontWeight: selectedStatus == 'All'
+                          ? FontWeight.bold
+                          : FontWeight.w400,
+                      color: selectedStatus == 'All'
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary,
+                    ),
                     
                   )
                 ),
@@ -101,15 +115,24 @@ class _TasksSectionState extends State<TasksSection> {
                     onPressed:() {
                       setState(() => selectedStatus = 'Ongoing');
                     },
+
                     style: TextButton.styleFrom(
-                      backgroundColor: Color(0xFFEAE9FF),
+                      backgroundColor: selectedStatus == 'Ongoing'
+                        ? Theme.of(context).colorScheme.primary
+                        : Color(0xFFEAE9FF),
                       padding: EdgeInsets.all(5),
                     ),
-                    child: const Text(
+
+                    child: Text(
                       'Ongoing',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: selectedStatus == 'Ongoing'
+                          ? FontWeight.bold
+                          : FontWeight.w400,
+                        color: selectedStatus == 'Ongoing'
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ),
@@ -128,16 +151,25 @@ class _TasksSectionState extends State<TasksSection> {
                     onPressed:() {
                       setState(() => selectedStatus = 'Pending');
                     },
+
                     style: TextButton.styleFrom(
-                      backgroundColor: Color(0xFFEAE9FF),
+                      backgroundColor: selectedStatus == 'Pending'
+                        ? Theme.of(context).colorScheme.primary
+                        : Color(0xFFEAE9FF),
                       padding: EdgeInsets.all(5),
                     ),
+
                     child: Center(
-                      child: const Text(
+                      child: Text(
                         'Pending',
                         style: TextStyle(
                           fontSize: 14,
-                          fontWeight: FontWeight.w400,
+                          fontWeight: selectedStatus == 'Pending'
+                          ? FontWeight.bold
+                          : FontWeight.w400,
+                        color: selectedStatus == 'Pending'
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary,
                           ),
                       ),
                     ),
@@ -157,15 +189,24 @@ class _TasksSectionState extends State<TasksSection> {
                     onPressed:() {
                       setState(() => selectedStatus = 'Completed');
                     },
+
                     style: TextButton.styleFrom(
-                      backgroundColor: Color(0xFFEAE9FF),
+                      backgroundColor: selectedStatus == 'Completed'
+                        ? Theme.of(context).colorScheme.primary
+                        : Color(0xFFEAE9FF),
                       padding: EdgeInsets.all(5),
                     ),
-                    child: const Text(
+                    
+                    child: Text(
                       'Completed',
                       style: TextStyle(
                         fontSize: 14,
-                        fontWeight: FontWeight.w400,
+                        fontWeight: selectedStatus == 'Completed'
+                          ? FontWeight.bold
+                          : FontWeight.w400,
+                        color: selectedStatus == 'Completed'
+                          ? Colors.white
+                          : Theme.of(context).colorScheme.primary,
                       ),
                     ),
                   ),
@@ -192,19 +233,12 @@ class _TasksSectionState extends State<TasksSection> {
               ),
             )
           else
-            ReorderableListView.builder(
+            ListView.separated(
               shrinkWrap: true,
               physics: const NeverScrollableScrollPhysics(),
               itemCount: filteredTasks.length,
 
-              onReorder: (oldIndex, newIndex) {
-                setState(() {
-                  if (newIndex > oldIndex) newIndex--;
-
-                  final task = taskManager.tasks.removeAt(oldIndex);
-                  taskManager.tasks.insert(newIndex, task);
-                });
-              },
+              separatorBuilder: (context, index) => const Spacing(height: 10),
 
               itemBuilder: (context, index) {
                 final task = filteredTasks[index];
@@ -255,12 +289,9 @@ class _TasksSectionState extends State<TasksSection> {
                   )
                 ),
                 
-                child: Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
-                  child: TaskCard(
-                    task: task,
-                    onTap: () => widget.onTaskTap(task), // ref wid since state, conv to stlf
-                  ),
+                child: TaskCard(
+                  task: task,
+                  onTap: () => widget.onTaskTap(task),
                 ),
               );
             }),
