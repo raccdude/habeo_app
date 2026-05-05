@@ -6,6 +6,7 @@ class ResumeSession extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
       height: 80,
       width: 330,
       decoration: BoxDecoration(

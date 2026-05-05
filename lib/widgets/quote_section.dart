@@ -1,5 +1,3 @@
-//import 'dart:math'; // rand
-
 import 'package:flutter/material.dart';
 
 class QuoteSection extends StatelessWidget {
@@ -36,23 +34,10 @@ class QuoteSection extends StatelessWidget {
 
     final String todayQuote = quotes[index];
 
-    //final String nowQuote = quotes[Random().nextInt(quotes.length)]; random gen
-
-    /* IMPLEMENT FUTURE - category based 
-    String getTodayQuote() {
-      final hour = DateTime.now().hour;
-
-      return switch (hour) {
-        < 12 => 'quotes',
-
-        _ => '',
-      };
-    }
-    */
-
     return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
       height: 75,
-      width: 330,
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),

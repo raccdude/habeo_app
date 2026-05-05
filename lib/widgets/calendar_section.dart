@@ -15,8 +15,8 @@ class _CalendarSectionState extends State<CalendarSection> {
   @override
   Widget build(BuildContext context) {
     return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
       height: 430,
-      //margin: EdgeInsets.symmetric(horizontal: 20), crtrl outside space
       width: 330,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,

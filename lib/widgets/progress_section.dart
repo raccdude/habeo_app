@@ -23,9 +23,10 @@ class _ProgressSection extends State<ProgressSection> {
     final total = taskManager.tasks.length;
     final progress = getProgress(completed, total);
   
-    return Container( // expanded to maximize resume section screen pop up
+    return Container(
+      margin: EdgeInsets.symmetric(horizontal: 20),
       height: 110,
-      width: 330,
+      width: double.infinity,
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         borderRadius: BorderRadius.circular(24),
