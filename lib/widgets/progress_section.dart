@@ -66,12 +66,29 @@ class _ProgressSection extends State<ProgressSection> {
 
             Spacing(height: 5),
 
-            LinearProgressIndicator(
-              value: progress,
-              minHeight: 12,
-              borderRadius: BorderRadius.circular(12),
+            Container(
+              height: 10,
+              decoration: BoxDecoration(
+                color: Colors.grey.shade200,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: FractionallySizedBox(
+                alignment: Alignment.centerLeft,
+                widthFactor: progress, // progress
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6C63FF),
+                        Color(0xFF4ECDC4),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                ),
+              ),
             ),
-
+            
             Spacing(height: 5),
 
             Text(
