@@ -295,7 +295,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               title: const Text(
                 'Edit Task',
                 style: TextStyle(
-                  color: Color(0xFF6C63FF),
+                  color: Color(0xFF1E1B4B),
                   )
                 ),
 
@@ -308,7 +308,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       controller: taskController,
                       style: const TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF6C63FF), 
+                        color: Color(0xFF1E1B4B), 
                       ),
                       
                       decoration: const InputDecoration(
@@ -328,7 +328,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                       textStyle: TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF6C63FF),
+                        color: Color(0xFF1E1B4B),
                       ),
 
                       menuStyle: MenuStyle(
@@ -398,7 +398,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               : DateFormat('MMM dd, yyyy').format(dueDate!),
                               style: TextStyle(
                                 fontSize: 16,
-                                color: Color(0xFF6C63FF),
+                                color: Color(0xFF1E1B4B),
                               )
                         ),
                       ),
@@ -413,7 +413,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                       textStyle: TextStyle(
                         fontSize: 16,
-                        color: Color(0xFF6C63FF),
+                        color: Color(0xFF1E1B4B),
                       ),
 
                       menuStyle: MenuStyle(
