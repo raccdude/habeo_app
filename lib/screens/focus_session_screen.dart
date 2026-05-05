@@ -535,7 +535,8 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
         
         if (confirm == true) {
           taskCtrlr.completeTask(task);
-
+          setState(() {});
+          
           if (taskCtrlr.tasks.isEmpty || taskCtrlr.tasks.every((t) => t.status == TaskStatus.completed)) {
             endSessionEarly();
           }
