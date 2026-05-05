@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:habeo_app/models/task.dart';
 import 'package:habeo_app/screens/notifications_screen.dart';
 import 'package:habeo_app/screens/settings_screen.dart';
+import 'package:habeo_app/screens/task_history_screen.dart';
 import 'package:habeo_app/utils/task_manager.dart';
 import 'package:habeo_app/widgets/calendar_section.dart';
 import 'package:habeo_app/widgets/hero_section.dart';
@@ -28,6 +29,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
   DateTime? dueDate;
   TaskStatus selectedStatus = TaskStatus.ongoing;
 
+  // DEBUGGER DATE
+  void printTasks() {
+  for (var task in taskManager.tasks) {
+    debugPrint('${task.title} - ${task.createdAt}');
+  }
+}
+
   void resetTaskInputs() {
     taskController.clear();
 
@@ -53,6 +61,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     super.dispose();
   }
 
+  // ADD TASK DIALOG ──────────────────────────────────────────────────────────────
+              
   void showAddTaskDialog() {
     showDialog(
       context: context,
@@ -84,9 +94,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
 
                     decoration: const InputDecoration(
                       hintText: 'Enter task:',
-                      hintStyle: TextStyle(
-                        color: Color(0xFF1E1B4B),
-                      ),
                     ),
                   ),
               
@@ -96,10 +103,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   
                   DropdownMenu<PriorityLabel>(
                     width: 200,
-
-                    textStyle: TextStyle(
-                      color: Color(0xFF1E1B4B),
-                    ),
 
                     menuStyle: MenuStyle(
                       backgroundColor: WidgetStateProperty.all(
@@ -170,8 +173,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             : DateFormat('MMM dd, yyyy').format(dueDate!),
                             style: TextStyle(
                               fontSize: 16,
-                              color: Color(0xFF1E1B4B),
-                            )
+                            ),
                       ),
                     ),
                   ),
@@ -182,10 +184,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
               
                   DropdownMenu<TaskStatus>(
                     width: 200,
-
-                    textStyle: TextStyle(
-                      color: Color(0xFF1E1B4B),
-                    ),
 
                     menuStyle: MenuStyle(
                       backgroundColor: WidgetStateProperty.all(
@@ -228,10 +226,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
             ),
-
-            // BUTTONS  ──────────────────────────────────────────────────────────────
-            
+          
             actions: [
+
+              // CANCEL BUTTON ──────────────────────────────────────────────────────────────
+            
               TextButton(
                 onPressed: () {
                   closeDialog();
@@ -239,10 +238,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: const Text('Cancel'),
               ),
 
+              // ADD BUTTON ──────────────────────────────────────────────────────────────
+            
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFFF7F6FF),
                 ),
+
                 onPressed: () async {
                   String id = DateTime.now().toString();
                   String title = taskController.text;
@@ -258,7 +260,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                     status: selectedStatus,
                     createdAt: createdAt,
                   );
-                  debugPrint(createdAt.toString());
+
+                  printTasks(); // DEBUG DATE
 
                   await taskManager.addTask(task);
 
@@ -275,6 +278,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
     );
   }
 
+  // EDIT TASK DIALOG ──────────────────────────────────────────────────────────────
+              
   void showEditTaskDialog(Task task) {
     taskController.text = task.title;
     selectedPriority = task.priority;
@@ -284,117 +289,210 @@ class _DashboardScreenState extends State<DashboardScreen> {
     showDialog(
       context: context,
       builder: (context) {
-        return AlertDialog(
-          title: const Text('Edit Task'),
+        return StatefulBuilder(
+          builder:(context, setState) {
+            return AlertDialog(
+              title: const Text(
+                'Edit Task',
+                style: TextStyle(
+                  color: Color(0xFF6C63FF),
+                  )
+                ),
 
-          content: SingleChildScrollView(
-            child: Column(
-              children: [
-                TextField(
-                  controller: taskController,
-                  decoration: const InputDecoration(hintText: 'Enter task'),
-                ),
-            
-                Spacing(height: 12),
-            
-                DropdownMenu<PriorityLabel>(
-                  width: 200,
-                  initialSelection: selectedPriority,
-                  onSelected: (value) {
-                    setState(() {
-                      selectedPriority = value!;
-                    });
-                  },
-                  dropdownMenuEntries: PriorityLabel.values.map((e) {
-                    return DropdownMenuEntry(value: e, label: formatEnum(e));
-                  }).toList(),
-                ),
-            
-                Spacing(height: 12),
-            
-                GestureDetector(
-                    onTap: () async {
-                    DateTime? picked = await showDatePicker(
-                      context: context,
-                      initialDate: DateTime.now(),
-                      firstDate: DateTime(2020),
-                      lastDate: DateTime(2030),
-                    );
-            
-                    if (picked != null) {
-                      setState(() {
-                        dueDate = picked;
-                      });
-                    }
-                  },
-      
-                  child: Container(
-                    width: 200,
-                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
-                    decoration: BoxDecoration(
-                      color: Color(0xFFEAE9FF),
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(
-                        color: Color.fromARGB(255, 0, 0, 0)
-                      )
+              content: SingleChildScrollView(
+                child: Column(
+                  children: [
+                    
+                    // TEXT FIELD ──────────────────────────────────────────────────────────────
+                    TextField(
+                      controller: taskController,
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6C63FF), 
+                      ),
+                      
+                      decoration: const InputDecoration(
+                        hintText: 'Enter new title',
+                        hintStyle: TextStyle(
+                          color: Color(0xFF1E1B4B),
+                        ),
+                      ),
                     ),
-                    child: Text(
-                      dueDate == null
-                          ? 'Select due date'
-                          : DateFormat('MMM dd, yyyy').format(dueDate!),
+                
+                    Spacing(height: 12),
+
+                    // PRIORITY LEVEL ──────────────────────────────────────────────────────────────
+                    
+                    DropdownMenu<PriorityLabel>(
+                      width: 200,
+
+                      textStyle: TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6C63FF),
+                      ),
+
+                      menuStyle: MenuStyle(
+                        backgroundColor: WidgetStateProperty.all(
+                          Colors.white, // bg of drop down
+                        ),
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+                      
+                      inputDecorationTheme: InputDecorationTheme(
+                        filled: true,
+                        fillColor: Color(0xFFF7F6FF), // bg of menu
+                    
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+
+                      initialSelection: selectedPriority,
+
+                      onSelected: (value) {
+                        setState(() {
+                          selectedPriority = value!;
+                        });
+                      },
+                      dropdownMenuEntries: PriorityLabel.values.map((e) {
+                        return DropdownMenuEntry(value: e, label: formatEnum(e));
+                      }).toList(),
                     ),
+                
+                    Spacing(height: 12),
+
+                    // DATE PICKER ──────────────────────────────────────────────────────────────
+                    
+                    GestureDetector(
+                        onTap: () async {
+                        DateTime? picked = await showDatePicker(
+                          context: context,
+                          initialDate: DateTime.now(),
+                          firstDate: DateTime(2020),
+                          lastDate: DateTime(2030),
+                        );
+                
+                        if (picked != null) {
+                          setState(() {
+                            dueDate = picked;
+                          });
+                        }
+                      },
+          
+                      child: Container(
+                        height: 55,
+                        width: 200,
+                        padding: EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: Color(0xFFF7F6FF),
+                          borderRadius: BorderRadius.circular(12),  
+                        ),
+                        child: Text(
+                          dueDate == null
+                              ? 'Select due date'
+                              : DateFormat('MMM dd, yyyy').format(dueDate!),
+                              style: TextStyle(
+                                fontSize: 16,
+                                color: Color(0xFF6C63FF),
+                              )
+                        ),
+                      ),
+                    ),
+                
+                    Spacing(height: 12),
+
+                    // TASK STATUS ──────────────────────────────────────────────────────────────
+                    
+                    DropdownMenu<TaskStatus>(
+                      width: 200,
+
+                      textStyle: TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFF6C63FF),
+                      ),
+
+                      menuStyle: MenuStyle(
+                        backgroundColor: WidgetStateProperty.all(
+                          Colors.white, // bg of drop down
+                        ),
+                        shape: WidgetStateProperty.all(
+                          RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                        ),
+                      ),
+
+                      inputDecorationTheme: InputDecorationTheme(
+                        filled: true,
+                        fillColor: Color(0xFFF7F6FF), // bg of menu
+                                
+                        border: OutlineInputBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          borderSide: BorderSide.none,
+                        ),
+                      ),
+
+                      initialSelection: selectedStatus,
+                
+                      onSelected: (value) {
+                        setState(() {
+                          selectedStatus = value!;
+                        });
+                      },
+                      dropdownMenuEntries: TaskStatus.values.map((value) {
+                        return DropdownMenuEntry(
+                          value: value,
+                          label: formatEnum(value),
+                        );
+                      }).toList(),
+                    ),
+                  ],
+                ),
+              ),
+              
+              actions: [
+
+                // CANCEL BUTTON ──────────────────────────────────────────────────────────────
+                TextButton(
+                  onPressed: () {
+                    closeDialog();
+                  },
+                  child: const Text('Cancel'),
+                ),
+                
+                // SAVE BUTTON ──────────────────────────────────────────────────────────────
+                ElevatedButton(
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Color(0xFFF7F6FF),
                   ),
-                ),
-            
-                Spacing(height: 12),
-            
-                DropdownMenu<TaskStatus>(
-                  width: 200,
-                  initialSelection: selectedStatus,
-            
-                  onSelected: (value) {
-                    setState(() {
-                      selectedStatus = value!;
-                    });
+
+                  onPressed: () async {
+                    task.title = taskController.text;
+                    task.priority = selectedPriority;
+                    task.dueDate = dueDate;
+                    task.status = selectedStatus;
+
+                    await task.save();
+
+                    closeDialog();
                   },
-                  dropdownMenuEntries: TaskStatus.values.map((value) {
-                    return DropdownMenuEntry(
-                      value: value,
-                      label: formatEnum(value),
-                    );
-                  }).toList(),
+                  child: const Text('Save'),
                 ),
               ],
-            ),
-          ),
-
-          actions: [
-            TextButton(
-              onPressed: () {
-                closeDialog();
-              },
-              child: const Text('Cancel'),
-            ),
-
-            ElevatedButton(
-              onPressed: () async {
-                task.title = taskController.text;
-                task.priority = selectedPriority;
-                task.dueDate = dueDate;
-                task.status = selectedStatus;
-
-                await task.save();
-
-                closeDialog();
-              },
-              child: const Text('Save'),
-            ),
-          ],
-        );
+            );
+          },
+        ); 
       },
     );
   }
 
+  // DASHBOARD INTERFACE ──────────────────────────────────────────────────────────────
+              
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -414,7 +512,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
             iconSize: 28,
             color: Theme.of(context).colorScheme.primary,
             onPressed: () {
-              // apply logic when pressed | search
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (context) => TaskHistoryScreen()),
+              );
             },
           ),
           IconButton(
@@ -461,7 +562,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
               },
               onUpdate: refreshUI,
             ),
-            Spacing(height: 5),
+            Spacing(height: 15),
             StartFocusSession(),
             Spacing(height: 30),
           ],
