@@ -6,8 +6,9 @@ import 'package:intl/intl.dart';
 class TaskCard extends StatelessWidget {
   final Task task;
   final VoidCallback? onTap;
+  final bool showStatus;        /// TEMPORARY - MIGHT REMOVE
 
-  const TaskCard({super.key, required this.task, required this.onTap});
+  const TaskCard({super.key, required this.task, required this.onTap, this.showStatus = true});    /// TEMPORARY - MIGHT REMOVE: this.showStatus = true
   
   Color getPriorityColor(PriorityLabel priority) { // switch expre
     return switch (priority) {
@@ -47,7 +48,7 @@ class TaskCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(24),
+        borderRadius: BorderRadius.all(Radius.circular(24)),      //  I've changed this to remove the rough edge
         child: Container(
           height: 80,
           width: double.infinity,
@@ -99,25 +100,26 @@ class TaskCard extends StatelessWidget {
               
                 Spacer(),
                 
-                Container(
-                  height: 22, 
-                  width: 65,  
-                  decoration: BoxDecoration(
-                    color: statusColor,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                
-                  child: Center(
-                    child: Text( // plch ongo / pend
-                      formatEnum(task.status),
-                      style: TextStyle(
-                        fontSize: 12,
-                        fontWeight: FontWeight.w500,
-                        color: textColor,
+                if (showStatus)   /// TEMPORARY - MIGHT REMOVE: IF STATEMENT (DO NOT REMOVE THE BLOCK OF CODE INSIDE)
+                  Container(
+                    height: 22, 
+                    width: 65,  
+                    decoration: BoxDecoration(
+                      color: statusColor,
+                      borderRadius: BorderRadius.circular(8),
+                    ),
+                  
+                    child: Center(
+                      child: Text( // plch ongo / pend
+                        formatEnum(task.status),
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w500,
+                          color: textColor,
+                        ),
                       ),
                     ),
-                  ),
-                )
+                  )
               ],
             ),
           ),

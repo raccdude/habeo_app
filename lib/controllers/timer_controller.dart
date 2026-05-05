@@ -1,6 +1,6 @@
 import 'dart:async';
-
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:habeo_app/models/timer_model.dart';
+import 'package:hive/hive.dart';
 
 class TimerController {
   TimerController._internal();
@@ -25,7 +25,7 @@ class TimerController {
   bool isRunning = false;
   bool isFocus = true;
   Timer? _timer;
-  DateTime? _endTime;
+  DateTime? endTime;
 
   List<Map<String, dynamic>> tasks = [];
 
@@ -34,15 +34,15 @@ class TimerController {
   }
 
   void startTimer(void Function() onTick, void Function() onFinish) {
-    _timer?.cancel();  // NOTE: To stop/cancel any existing timer before starting new timer
+    _timer?.cancel();    // NOTE: To stop/cancel any existing timer before starting new timer
     isRunning = true;
 
-    _endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
+    endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
-      if (_endTime == null) return;
+      if (endTime == null) return;
 
       final now = DateTime.now();
-      remainingSeconds = _endTime!.difference(now).inSeconds;
+      remainingSeconds = endTime!.difference(now).inSeconds;
 
       if (remainingSeconds <= 0) {
         remainingSeconds = 0;
@@ -61,8 +61,8 @@ class TimerController {
     _timer?.cancel();
     isRunning = false;
     
-    if (_endTime != null) {
-      remainingSeconds = _endTime!.difference(DateTime.now()).inSeconds;
+    if (endTime != null) {
+      remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;
     }
   }
 
@@ -73,7 +73,7 @@ class TimerController {
     remainingSeconds = (focusMin * 60) + focusSec;
     
     isFocus = true;
-    _endTime = null;
+    endTime = null;
   }
 
   void resetBreak(bool longBreak) {
@@ -87,7 +87,7 @@ class TimerController {
     }
 
     isFocus = false;
-    _endTime = null;
+    endTime = null;
   }
 
   void nextSession() {
@@ -102,9 +102,9 @@ class TimerController {
     _timer?.cancel();
     isRunning = false;
     sessionCount = 0;
-    _endTime = null;
+    endTime = null;
     isFocus = true;
-    _endTime = null;
+    endTime = null;
     resetFocus();
   }
 
@@ -113,33 +113,56 @@ class TimerController {
   }
 
   Future<void> saveSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final box = Hive.box<TimerModel>('timerBox');
 
-    await prefs.setInt('focusMin', focusMin);
-    await prefs.setInt('focusSec', focusSec);
+    final model = TimerModel(
+      focusMin: focusMin,
+      focusSec: focusSec,
+      shortBreakMin: shortBreakMin,
+      shortBreakSec: shortBreakSec,
+      longBreakMin: longBreakMin,
+      longBreakSec: longBreakSec,
+      remainingSeconds: remainingSeconds,
+      sessionsPerCycle: sessionsPerCycle,
+      sessionCount: sessionCount,
+      isFocus: false,
+      isRunning: false,
+    );
 
-    await prefs.setInt('shortBreakMin', shortBreakMin);
-    await prefs.setInt('shortBreakSec', shortBreakSec);
-
-    await prefs.setInt('longBreakMin', longBreakMin);
-    await prefs.setInt('longBreakSec', longBreakSec);
-
-    await prefs.setInt('sessionsPerCycle', sessionsPerCycle);
+    await box.put('timer', model);
   }
 
   Future<void> loadSettings() async {
-    final prefs = await SharedPreferences.getInstance();
+    final box = Hive.box<TimerModel>('timerBox');
+    final model = box.get('timer');
 
-    focusMin = prefs.getInt('focusMin') ?? 30;
-    focusSec = prefs.getInt('focusSec') ?? 0;
+    if (model != null) {
+    focusMin = model.focusMin;
+    focusSec = model.focusSec;
 
-    shortBreakMin = prefs.getInt('shortBreakMin') ?? 5;
-    shortBreakSec = prefs.getInt('shortBreakSec') ?? 0;
+    shortBreakMin = model.shortBreakMin;
+    shortBreakSec = model.shortBreakSec;
 
-    longBreakMin = prefs.getInt('longBreakMin') ?? 30;
-    longBreakSec = prefs.getInt('longBreakSec') ?? 0;
+    longBreakMin = model.longBreakMin;
+    longBreakSec = model.longBreakSec;
 
-    sessionsPerCycle = prefs.getInt('sessionsPerCycle') ?? 4;
+    remainingSeconds = model.remainingSeconds;
+
+    sessionsPerCycle = model.sessionsPerCycle;
+    sessionCount = model.sessionCount;
+
+    isFocus = model.isFocus;
+    isRunning = model.isRunning;
+    endTime = model.endTime;
+    } else {
+    focusMin = 25;
+    focusSec = 0;
+    shortBreakMin = 5;
+    shortBreakSec = 0;
+    longBreakMin = 30;
+    longBreakSec = 0;
+    sessionsPerCycle = 4;
+    }
   }
 
 

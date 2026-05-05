@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habeo_app/models/task.dart';
+import 'package:habeo_app/models/timer_model.dart';
 import 'package:habeo_app/screens/home_screen.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 void main() async {
@@ -9,9 +10,11 @@ void main() async {
   Hive.registerAdapter(TaskAdapter());
   Hive.registerAdapter(PriorityLabelAdapter());   // these two were added since we are using enum for prioritty and task status and Hive cannot store enum
   Hive.registerAdapter(TaskStatusAdapter());
+  Hive.registerAdapter(TimerModelAdapter());
 
   await Hive.openBox<Task>('tasksBox');
   await Hive.openBox<Task>('trashBox');
+  await Hive.openBox<TimerModel>('timerBox');
 
   // tempo debug remove after testing
   //await tasksBox.clear();
