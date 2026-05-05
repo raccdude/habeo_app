@@ -48,7 +48,7 @@ class TaskCard extends StatelessWidget {
       color: Colors.transparent,
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.all(Radius.circular(24)),  
+        borderRadius: BorderRadius.circular(24),
         child: Container(
           height: 80,
           width: double.infinity,
@@ -59,7 +59,6 @@ class TaskCard extends StatelessWidget {
               color: Color(0xFFEAE9FF),
               width: 1.5,
             ),
-        
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(
@@ -94,7 +93,9 @@ class TaskCard extends StatelessWidget {
                       ),
                     ),
                     Text( 
-                      'Due $formattedDate • ${formatEnum(task.priority)}', // interpolation
+                      task.dueDate == null
+                        ? 'No deadline • ${formatEnum(task.priority)}'
+                        : 'Due $formattedDate • ${formatEnum(task.priority)}', // interpolation
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w400,
@@ -107,8 +108,7 @@ class TaskCard extends StatelessWidget {
                 Spacer(),
                 
                 // STATUS ──────────────────────────────────────────────────────────────
-                //if (showStatus)   /// TEMPORARY - MIGHT REMOVE: IF STATEMENT (DO NOT REMOVE THE BLOCK OF CODE INSIDE)
-                
+              
                 Container(
                   height: 22, 
                   width: 75,  
