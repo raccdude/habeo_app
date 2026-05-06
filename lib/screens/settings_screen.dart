@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:habeo_app/controllers/timer_controller.dart';
+import 'package:habeo_app/services/notification_service.dart';
 import 'package:habeo_app/utils/spacing.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -9,13 +10,13 @@ class SettingsScreen extends StatefulWidget {
   State<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAliveClientMixin {
-
+class _SettingsScreenState extends State<SettingsScreen>
+    with AutomaticKeepAliveClientMixin {
   @override
-  bool get wantKeepAlive => true;  
+  bool get wantKeepAlive => true;
 
   final timerCtrlr = TimerController.instance;
-  
+
   int focusMin = 25;
   int focusSec = 0;
   int shortBreakMin = 5;
@@ -42,27 +43,42 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
   void initState() {
     super.initState();
     loadData();
+    // Sync toggle state FROM the global notification service
+    final svc = NotificationService.instance;
+    enableNotifications = svc.notificationsEnabled;
+    streakReminders = svc.streakRemindersEnabled;
+    deadlineAlerts = svc.deadlineAlertsEnabled;
+    sessionAlerts = svc.sessionAlertsEnabled;
   }
-
 
   Future<void> loadData() async {
     await timerCtrlr.loadSettings();
 
-    if (!mounted) return;  //  NOTE: Prevents crash if screen is closed
-    
-    setState(() { //  NOTE: sync controller values to UI state
-    focusMin = timerCtrlr.focusMin;
-    focusSec = timerCtrlr.focusSec;
+    if (!mounted) return;
 
-    shortBreakMin = timerCtrlr.shortBreakMin;
-    shortBreakSec = timerCtrlr.shortBreakSec;
+    setState(() {
+      focusMin = timerCtrlr.focusMin;
+      focusSec = timerCtrlr.focusSec;
 
-    longBreakMin = timerCtrlr.longBreakMin;
-    longBreakSec = timerCtrlr.longBreakSec;
-  });
-}
+      shortBreakMin = timerCtrlr.shortBreakMin;
+      shortBreakSec = timerCtrlr.shortBreakSec;
 
-  Future<void> saveSettings() async {   //  NOTE: push UI values to controller
+      longBreakMin = timerCtrlr.longBreakMin;
+      longBreakSec = timerCtrlr.longBreakSec;
+    });
+  }
+
+  // Propagate toggle changes to the global service immediately (REQ-55)
+  void _updateNotifService() {
+    final svc = NotificationService.instance;
+    svc.notificationsEnabled = enableNotifications;
+    svc.streakRemindersEnabled = streakReminders;
+    svc.deadlineAlertsEnabled = deadlineAlerts;
+    svc.sessionAlertsEnabled = sessionAlerts;
+  }
+
+  Future<void> saveSettings() async {
+    //  NOTE: push UI values to controller
     timerCtrlr.focusMin = focusMin;
     timerCtrlr.focusSec = focusSec;
 
@@ -71,16 +87,17 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
 
     timerCtrlr.longBreakMin = longBreakMin;
     timerCtrlr.longBreakSec = longBreakSec;
-    
-    await timerCtrlr.saveSettings();  //  NOTE: Save to storage
+
+    await timerCtrlr.saveSettings(); //  NOTE: Save to storage
     timerCtrlr.applyLatestSettings();
 
-    if (!mounted) return;   //  NOTE: Stops execution if widget is no longer in the widget tree (prevents crashes after async gaps)
+    if (!mounted)
+      return; //  NOTE: Stops execution if widget is no longer in the widget tree (prevents crashes after async gaps)
 
     Navigator.pop(context);
   }
 
-  void openTimePicker (String type) {
+  void openTimePicker(String type) {
     int tempMin;
     int tempSec;
     int minMinutes;
@@ -129,8 +146,10 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
                     seconds: tempSec,
                     minCtrl: minCtrl,
                     secCtrl: secCtrl,
-                    onMinuteChanged: (minutes) => setModalState(() => tempMin = minutes),
-                    onSecondChanged: (seconds) => setModalState(() => tempSec = seconds),
+                    onMinuteChanged: (minutes) =>
+                        setModalState(() => tempMin = minutes),
+                    onSecondChanged: (seconds) =>
+                        setModalState(() => tempSec = seconds),
                   ),
 
                   ElevatedButton(
@@ -143,7 +162,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
                           shortBreakMin = tempMin.clamp(minMinutes, maxMinutes);
                           shortBreakSec = tempSec.clamp(0, 59);
                         } else {
-                          longBreakMin = tempMin.clamp(minMinutes,maxMinutes);
+                          longBreakMin = tempMin.clamp(minMinutes, maxMinutes);
                           longBreakSec = tempSec.clamp(0, 59);
                         }
                       });
@@ -163,7 +182,7 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
                       Navigator.pop(context);
                     },
                     child: const Text("Done"),
-                  )
+                  ),
                 ],
               ),
             );
@@ -173,44 +192,40 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
     );
   }
 
-
   void openSessionPicker() {
     showModalBottomSheet(
       context: context,
       builder: (_) {
-      return SizedBox(
-        height: 300,
-        child: ListWheelScrollView.useDelegate(
-          itemExtent: 50,
-          physics: const FixedExtentScrollPhysics(),
-          controller: FixedExtentScrollController(
-            initialItem: timerCtrlr.sessionsPerCycle - 2,
-          ),
-          onSelectedItemChanged: (index) async {
-            setState(() {
-              timerCtrlr.sessionsPerCycle = index + 2;   //  NOTE: 2-4 sessions
-            });
-            await timerCtrlr.saveSettings();   //  NOTE: Force save sessions per cycle
-          },
-          childDelegate: ListWheelChildBuilderDelegate(
-            childCount: 3,
-            builder: (context, index) {
-              final value = index + 2;
-
-              return Center(
-                child: Text(
-                  "$value",
-                  style: const TextStyle(fontSize: 18),
-                ),
-              );
+        return SizedBox(
+          height: 300,
+          child: ListWheelScrollView.useDelegate(
+            itemExtent: 50,
+            physics: const FixedExtentScrollPhysics(),
+            controller: FixedExtentScrollController(
+              initialItem: timerCtrlr.sessionsPerCycle - 2,
+            ),
+            onSelectedItemChanged: (index) async {
+              setState(() {
+                timerCtrlr.sessionsPerCycle = index + 2; //  NOTE: 2-4 sessions
+              });
+              await timerCtrlr
+                  .saveSettings(); //  NOTE: Force save sessions per cycle
             },
-          ),
-        ),
-      );
-    },
-  );
-}
+            childDelegate: ListWheelChildBuilderDelegate(
+              childCount: 3,
+              builder: (context, index) {
+                final value = index + 2;
 
+                return Center(
+                  child: Text("$value", style: const TextStyle(fontSize: 18)),
+                );
+              },
+            ),
+          ),
+        );
+      },
+    );
+  }
 
   Widget buildTimePicker({
     required int minMinutes,
@@ -219,21 +234,28 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
     required int seconds,
     required FixedExtentScrollController minCtrl,
     required FixedExtentScrollController secCtrl,
-    required Function(int) onMinuteChanged, 
-    required Function(int) onSecondChanged}) {
+    required Function(int) onMinuteChanged,
+    required Function(int) onSecondChanged,
+  }) {
     return Row(
       children: [
-        Expanded(   //  FOR MINUTES
+        Expanded(
+          //  FOR MINUTES
           child: SizedBox(
             height: 120,
             child: ListWheelScrollView.useDelegate(
               itemExtent: 40,
               physics: const FixedExtentScrollPhysics(),
               controller: minCtrl,
-              onSelectedItemChanged: (index) {onMinuteChanged(index + minMinutes);},
-                childDelegate: ListWheelChildBuilderDelegate(
-                  childCount: maxMinutes - minMinutes + 1,  //  NOTE: fixed number of items, from minMinutes to maxMinutes
-                  builder: (context, index) {
+              onSelectedItemChanged: (index) {
+                onMinuteChanged(index + minMinutes);
+              },
+              childDelegate: ListWheelChildBuilderDelegate(
+                childCount:
+                    maxMinutes -
+                    minMinutes +
+                    1, //  NOTE: fixed number of items, from minMinutes to maxMinutes
+                builder: (context, index) {
                   final value = index + minMinutes;
 
                   return Center(
@@ -248,12 +270,10 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
           ),
         ),
 
-        const Text(
-          ":",
-          style: TextStyle(fontSize: 18),
-        ),
+        const Text(":", style: TextStyle(fontSize: 18)),
 
-        Expanded(   //  FOR SECONDS
+        Expanded(
+          //  FOR SECONDS
           child: SizedBox(
             height: 120,
             child: ListWheelScrollView.useDelegate(
@@ -275,41 +295,47 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
             ),
           ),
         ),
-      ]
+      ],
     );
   }
 
   @override
   Widget build(BuildContext context) {
-    super.build(context); 
+    super.build(context);
     return Scaffold(
       backgroundColor: Color(0xFFF5F6FA),
-      appBar: AppBar(
-        title: const Text("Settings"),
-      ),
+      appBar: AppBar(title: const Text("Settings")),
       body: ListView(
         padding: const EdgeInsets.all(16),
         children: [
           sectionTitle("Notifications"),
           settingsCard([
             slTile("Enable notifications", enableNotifications, (value) {
-              setState(() {enableNotifications = value;
+              setState(() {
+                enableNotifications = value;
               });
+              _updateNotifService();
             }),
 
             slTile("Streak reminders", streakReminders, (value) {
-              setState(() {streakReminders = value;
+              setState(() {
+                streakReminders = value;
               });
+              _updateNotifService();
             }),
 
             slTile("Deadline alerts", deadlineAlerts, (value) {
-              setState(() {deadlineAlerts = value;
+              setState(() {
+                deadlineAlerts = value;
               });
+              _updateNotifService();
             }),
 
             slTile("Session alerts", sessionAlerts, (value) {
-              setState(() {sessionAlerts = value;
+              setState(() {
+                sessionAlerts = value;
               });
+              _updateNotifService();
             }),
           ]),
 
@@ -334,19 +360,24 @@ class _SettingsScreenState extends State<SettingsScreen> with AutomaticKeepAlive
               timerCtrlr.formatTimeStatic(longBreakMin, longBreakSec),
               () => openTimePicker("Long Break"),
             ),
-            navigationTile("Sessions per cycle", timerCtrlr.sessionsPerCycle.toString(), openSessionPicker),
+            navigationTile(
+              "Sessions per cycle",
+              timerCtrlr.sessionsPerCycle.toString(),
+              openSessionPicker,
+            ),
           ]),
-            
+
           const Spacing(height: 20),
 
           sectionTitle("Appearance & Data"),
           settingsCard([
             slTile("Dark mode", darkMode, (value) {
-              setState(() {darkMode = value;
+              setState(() {
+                darkMode = value;
               });
             }),
           ]),
-        ]
+        ],
       ),
     );
   }
@@ -357,14 +388,10 @@ Widget sectionTitle(String title) {
     padding: const EdgeInsets.only(bottom: 8),
     child: Text(
       title,
-        style: const TextStyle(
-        fontWeight: FontWeight.bold,
-        color: Colors.grey,
-      ),
+      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.grey),
     ),
   );
 }
-
 
 Widget settingsCard(List<Widget> children) {
   return Container(
@@ -388,7 +415,6 @@ Widget slTile(String title, bool value, Function(bool) onChanged) {
     inactiveTrackColor: Colors.white,
   );
 }
-
 
 Widget navigationTile(String title, String value, VoidCallback onTap) {
   return ListTile(

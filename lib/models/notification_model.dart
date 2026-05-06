@@ -1,5 +1,11 @@
-enum NotificationType { streakReminder, deadlineReminder, sessionReminder }
+// ─── Notification Types (per SRS §4.2.4) ──────────────────────────────────────
+enum NotificationType {
+  streakReminder, // REQ-44, REQ-46
+  deadlineReminder, // REQ-48
+  sessionReminder, // REQ-34, REQ-35
+}
 
+// ─── Notification Model ────────────────────────────────────────────────────────
 class NotificationModel {
   final String id;
   final String title;
@@ -17,21 +23,3 @@ class NotificationModel {
     required this.timestamp,
   });
 }
-
-// Mock Data for Testing
-List<NotificationModel> mockNotifs = [
-  NotificationModel(
-    id: '1',
-    title: 'Habeo Streak!',
-    message: '3 days and counting! Keep focusing.',
-    type: NotificationType.streakReminder,
-    timestamp: DateTime.now(),
-  ),
-  NotificationModel(
-    id: '2',
-    title: 'Session Active',
-    message: 'Your study session is still running.',
-    type: NotificationType.sessionReminder,
-    timestamp: DateTime.now(),
-  ),
-];

@@ -1,13 +1,14 @@
 import 'dart:async';
 import 'package:hive/hive.dart';
 import 'package:habeo_app/models/timer_model.dart';
-import 'package:habeo_app/widgets/notification_popups.dart'; // Added import
-import 'package:habeo_app/models/notification_model.dart'; // Added import
-import 'package:habeo_app/main.dart'; // To access navigatorKey
+import 'package:habeo_app/models/notification_model.dart';
+import 'package:habeo_app/services/notification_service.dart';
+import 'package:habeo_app/widgets/notification_popups.dart';
+import 'package:habeo_app/main.dart';
 
 class TimerController {
-  TimerController._internal(); // Private constructor
-  static final TimerController instance = TimerController._internal();  // Singleton
+  TimerController._internal();
+  static final TimerController instance = TimerController._internal();
 
   // ____________ | Default Timers | ____________
   int focusMin = 25;
@@ -29,51 +30,57 @@ class TimerController {
   bool isFocus = true;
   Timer? _timer;
   DateTime? endTime;
-  
+
   List<Map<String, dynamic>> tasks = [];
 
-  bool get isLongBreak {
-    return sessionCount == sessionsPerCycle - 1;
-  }
+  bool get isLongBreak => sessionCount == sessionsPerCycle - 1;
 
   void startTimer(void Function() onTick, void Function() onFinish) {
-    _timer?.cancel();    // NOTE: To stop/cancel any existing timer before starting new timer
+    _timer?.cancel();
     isRunning = true;
 
-    endTime = DateTime.now().add(Duration(seconds: remainingSeconds));     // NOTE: Calculate when timer should end
+    endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (endTime == null) return;
 
       final now = DateTime.now();
-      remainingSeconds = endTime!.difference(now).inSeconds;       // NOTE: Compute remaining time
+      remainingSeconds = endTime!.difference(now).inSeconds;
 
       if (remainingSeconds <= 0) {
         remainingSeconds = 0;
         timer.cancel();
         isRunning = false;
 
-        // --- DYNAMIC NOTIFICATION TRIGGER ---
-        final context = navigatorKey.currentContext;
-        if (context != null) {
-          final finishNotif = NotificationModel(
-            id: DateTime.now().toString(),
-            title: isFocus ? "Focus Session Done!" : "Break Time Over!",
-            message: isFocus
-                ? "Time to take a well-deserved break."
-                : "Ready to focus again?",
-            type: NotificationType.sessionReminder,
-            timestamp: DateTime.now(),
-          );
-          showTopNotification(context, finishNotif);
+        // ── Global notification dispatch (REQ-34, REQ-35) ──────────────────
+        // NotificationService plays the sound cue and stores the notification
+        // in the inbox, then we show the visual toast via navigatorKey.
+        try {
+          NotificationService.instance.notifySessionEnd(isFocus: isFocus);
+
+          final context = navigatorKey.currentContext;
+          if (context != null) {
+            final notif = NotificationModel(
+              id: DateTime.now().microsecondsSinceEpoch.toString(),
+              title: isFocus ? 'Focus Session Done! 🎯' : 'Break Time Over! ⏰',
+              message: isFocus
+                  ? 'Great work! Time for a well-deserved break.'
+                  : 'Ready to focus again? Let\'s go!',
+              type: NotificationType.sessionReminder,
+              timestamp: DateTime.now(),
+            );
+            showTopNotification(context, notif);
+          }
+        } catch (e) {
+          NotificationService.instance.notifyError(e.toString());
         }
-        // -------------------------------------
+        // ──────────────────────────────────────────────────────────────────
 
         onTick();
         onFinish();
         return;
       }
 
-      onTick();    // NOTE: Updates UI every second
+      onTick();
     });
   }
 
@@ -82,16 +89,14 @@ class TimerController {
     isRunning = false;
 
     if (endTime != null) {
-      remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;  // NOTE: To save remaining time
+      remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;
     }
   }
 
   void resetFocus() {
     _timer?.cancel();
     isRunning = false;
-
     remainingSeconds = (focusMin * 60) + focusSec;
-
     isFocus = true;
     endTime = null;
   }
@@ -112,8 +117,7 @@ class TimerController {
 
   void nextSession() {
     sessionCount++;
-
-    if (sessionCount >= sessionsPerCycle) {  //  NOTE: Reset after long break
+    if (sessionCount >= sessionsPerCycle) {
       sessionCount = 0;
     }
   }
@@ -124,7 +128,6 @@ class TimerController {
     sessionCount = 0;
     endTime = null;
     isFocus = true;
-    endTime = null;
     resetFocus();
   }
 
@@ -157,44 +160,37 @@ class TimerController {
   }
 
   Future<void> loadSettings() async {
-      final box = Hive.box<TimerModel>('timerBox');
-      final model = box.get('timer');
+    final box = Hive.box<TimerModel>('timerBox');
+    final model = box.get('timer');
 
     if (model != null) {
       focusMin = model.focusMin;
       focusSec = model.focusSec;
-
       shortBreakMin = model.shortBreakMin;
       shortBreakSec = model.shortBreakSec;
-
       longBreakMin = model.longBreakMin;
       longBreakSec = model.longBreakSec;
-
       remainingSeconds = model.remainingSeconds;
-
       sessionsPerCycle = model.sessionsPerCycle;
       sessionCount = model.sessionCount;
-
       isFocus = model.isFocus;
       isRunning = model.isRunning;
-    endTime = model.endTime;
+      endTime = model.endTime;
     } else {
-    focusMin = 25;
-    focusSec = 0;
-    shortBreakMin = 5;
-    shortBreakSec = 0;
-    longBreakMin = 30;
-    longBreakSec = 0;
-    sessionsPerCycle = 4;
+      focusMin = 25;
+      focusSec = 0;
+      shortBreakMin = 5;
+      shortBreakSec = 0;
+      longBreakMin = 30;
+      longBreakSec = 0;
+      sessionsPerCycle = 4;
     }
   }
 
-
-  // _______________________ | FOR WATER BACKGROUND FILL | _______________________
+  // ── Water background progress ──────────────────────────────────────────────
   double get focusProgress {
     final total = (focusMin * 60) + focusSec;
     if (total == 0) return 0;
-
     return 1 - (remainingSeconds / total);
   }
 
@@ -202,9 +198,7 @@ class TimerController {
     final total = isLongBreak
         ? (longBreakMin * 60) + longBreakSec
         : (shortBreakMin * 60) + shortBreakSec;
-
     if (total == 0) return 0;
-
     return 1 - (remainingSeconds / total);
   }
 

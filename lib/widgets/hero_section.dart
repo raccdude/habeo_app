@@ -1,36 +1,35 @@
 import 'package:flutter/material.dart';
+import 'package:habeo_app/services/streak_service.dart';
 import 'package:intl/intl.dart';
 
 class HeroSection extends StatefulWidget {
   const HeroSection({super.key});
 
   @override
-  State<HeroSection> createState() => _HeroSection();
+  State<HeroSection> createState() => _HeroSectionState();
 }
 
-class _HeroSection extends State<HeroSection> {
+class _HeroSectionState extends State<HeroSection> {
   final DateTime currentDate = DateTime.now();
 
   String getGreetingMessage(DateTime currentDate) {
-    final hour = currentDate.hour; // 24 hr format
-
+    final hour = currentDate.hour;
     return switch (hour) {
       < 12 => 'Good morning! ☀️',
       < 18 => 'Good afternoon! 🌤️',
       < 21 => 'Good evening! 🌙',
-      < 12 => 'Wrapping up today? ', // night
-      _ => 'Late session?', // late night
+      _ => 'Late session?',
     };
   }
 
   @override
   Widget build(BuildContext context) {
-    String formattedDate = DateFormat('MM/dd/yyyy • EEEE').format(currentDate);
+    final formattedDate = DateFormat('MM/dd/yyyy • EEEE').format(currentDate);
+    final streak = StreakService.instance.streakCount;
 
     return Container(
-      //height: 100,
       width: double.infinity,
-      decoration: BoxDecoration(
+      decoration: const BoxDecoration(
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
@@ -47,16 +46,15 @@ class _HeroSection extends State<HeroSection> {
               children: [
                 Text(
                   formattedDate,
-                  style: TextStyle(
-                    fontSize: 16, // or 14
+                  style: const TextStyle(
+                    fontSize: 16,
                     fontWeight: FontWeight.w500,
                     color: Color(0xFFdddaff),
                   ),
                 ),
-
                 Text(
                   getGreetingMessage(currentDate),
-                  style: TextStyle(
+                  style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
@@ -65,21 +63,20 @@ class _HeroSection extends State<HeroSection> {
               ],
             ),
 
-            Spacer(),
+            const Spacer(),
 
             Container(
               height: 30,
-              width: 100,
+              width: 110,
               decoration: BoxDecoration(
-                color: Color(0xFF9990ff),
+                color: const Color(0xFF9990ff),
                 borderRadius: BorderRadius.circular(16),
               ),
               child: Center(
                 child: Text(
-                  // pchs increment streak
-                  '🔥 12 days',
-                  style: TextStyle(
-                    fontSize: 16,
+                  '🔥 $streak day${streak == 1 ? '' : 's'}',
+                  style: const TextStyle(
+                    fontSize: 15,
                     fontWeight: FontWeight.bold,
                     color: Colors.white,
                   ),

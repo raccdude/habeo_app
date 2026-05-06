@@ -1,12 +1,12 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:habeo_app/controllers/timer_controller.dart';
 import 'package:habeo_app/screens/dashboard_screen.dart';
 import 'package:habeo_app/screens/focus_session_screen.dart';
 import 'package:habeo_app/screens/settings_screen.dart';
 import 'package:habeo_app/screens/task_history_screen.dart';
-import 'package:habeo_app/screens/notifications_screen.dart'; // Import this
-import 'package:habeo_app/widgets/notification_popups.dart'; // Import our popup
-import 'package:habeo_app/models/notification_model.dart'; // Import the mock data
+import 'package:habeo_app/screens/notifications_screen.dart';
+import 'package:habeo_app/services/notification_service.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -17,34 +17,44 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  int _unreadCount = 0;
+  StreamSubscription? _notifSub;
 
   final List<Widget> _screens = [
-    const DashboardScreen(), // INDEX 0
-    const TaskHistoryScreen(), // INDEX 1
-    const FocusSessionScreen(), // INDEX 2
-    const NotificationsScreen(), // INDEX 3
-    const SettingsScreen(), // INDEX 4
+    const DashboardScreen(),
+    const TaskHistoryScreen(),
+    const FocusSessionScreen(),
+    const NotificationsScreen(),
+    const SettingsScreen(),
   ];
+
+  @override
+  void initState() {
+    super.initState();
+
+    // Live badge count — rebuilds the nav bar dot whenever a notification arrives
+    _notifSub = NotificationService.instance.notificationsStream.listen((_) {
+      if (mounted) {
+        setState(() {
+          _unreadCount = NotificationService.instance.unreadCount;
+        });
+      }
+    });
+
+    // Seed initial count
+    _unreadCount = NotificationService.instance.unreadCount;
+  }
+
+  @override
+  void dispose() {
+    _notifSub?.cancel();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       body: _screens[_selectedIndex],
-
-      /*
-      // Temporary Floating Action Button to test the popup
-      floatingActionButton: _selectedIndex == 0
-          ? FloatingActionButton(
-              backgroundColor: const Color(0xFF6C63FF),
-              onPressed: () {
-                // Trigger the top popup for testing
-                showTopNotification(context, mockNotifs[0]);
-              },
-              child: const Icon(Icons.notification_add, color: Colors.white),
-            )
-          : null,
-          */
-
       bottomNavigationBar: BottomNavigationBar(
         type: BottomNavigationBarType.fixed,
         currentIndex: _selectedIndex,
@@ -55,36 +65,64 @@ class _HomeScreenState extends State<HomeScreen> {
             _selectedIndex = index;
           });
 
-          // Logic adjustment: Settings is now index 4 because of Notifications
+          if (index == 3) {
+            // Inbox — clear badge after a short delay (screen marks all read)
+            Future.delayed(const Duration(milliseconds: 400), () {
+              if (mounted) setState(() => _unreadCount = 0);
+            });
+          }
+
           if (index == 4) {
             await TimerController.instance.loadSettings();
             TimerController.instance.applyLatestSettings();
             setState(() {});
           }
         },
-
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home'
-          ),
-          
-          BottomNavigationBarItem( // PLACEHOLDER MIGHT NOT BE IMPLEMENTED
-            icon: Icon(Icons.task),
-            label: 'Tasks',
-          ),
-          
-          BottomNavigationBarItem(
+        items: [
+          const BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          const BottomNavigationBarItem(icon: Icon(Icons.task), label: 'Tasks'),
+          const BottomNavigationBarItem(
             icon: Icon(Icons.timer),
             label: 'Session',
           ),
 
+          // ── Inbox tab with live unread badge ──────────────────────────────
           BottomNavigationBarItem(
-            icon: Icon(Icons.notifications),
+            icon: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                const Icon(Icons.notifications_outlined),
+                if (_unreadCount > 0)
+                  Positioned(
+                    right: -4,
+                    top: -4,
+                    child: Container(
+                      padding: const EdgeInsets.all(3),
+                      constraints: const BoxConstraints(
+                        minWidth: 16,
+                        minHeight: 16,
+                      ),
+                      decoration: const BoxDecoration(
+                        color: Color(0xFFFF6B6B),
+                        shape: BoxShape.circle,
+                      ),
+                      child: Text(
+                        _unreadCount > 99 ? '99+' : '$_unreadCount',
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 9,
+                          fontWeight: FontWeight.bold,
+                        ),
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
             label: 'Inbox',
           ),
 
-          BottomNavigationBarItem(
+          const BottomNavigationBarItem(
             icon: Icon(Icons.settings),
             label: 'Settings',
           ),
