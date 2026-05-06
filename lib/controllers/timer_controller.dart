@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'package:hive/hive.dart';
 import 'package:habeo_app/models/timer_model.dart';
-import '../widgets/notification_popups.dart'; // Added import
-import '../models/notification_model.dart'; // Added import
-import '../main.dart'; // To access navigatorKey
+import 'package:habeo_app/widgets/notification_popups.dart'; // Added import
+import 'package:habeo_app/models/notification_model.dart'; // Added import
+import 'package:habeo_app/main.dart'; // To access navigatorKey
 
 class TimerController {
-  TimerController._internal();
-  static final TimerController instance = TimerController._internal();
+  TimerController._internal(); // Private constructor
+  static final TimerController instance = TimerController._internal();  // Singleton
 
-  //  NOTE: default timers
+  // ____________ | Default Timers | ____________
   int focusMin = 25;
   int focusSec = 0;
   int shortBreakMin = 5;
@@ -40,12 +40,12 @@ class TimerController {
     _timer?.cancel();    // NOTE: To stop/cancel any existing timer before starting new timer
     isRunning = true;
 
-    endTime = DateTime.now().add(Duration(seconds: remainingSeconds));
+    endTime = DateTime.now().add(Duration(seconds: remainingSeconds));     // NOTE: Calculate when timer should end
     _timer = Timer.periodic(const Duration(seconds: 1), (timer) {
       if (endTime == null) return;
 
       final now = DateTime.now();
-      remainingSeconds = endTime!.difference(now).inSeconds;
+      remainingSeconds = endTime!.difference(now).inSeconds;       // NOTE: Compute remaining time
 
       if (remainingSeconds <= 0) {
         remainingSeconds = 0;
@@ -73,7 +73,7 @@ class TimerController {
         return;
       }
 
-      onTick();
+      onTick();    // NOTE: Updates UI every second
     });
   }
 
@@ -82,7 +82,7 @@ class TimerController {
     isRunning = false;
 
     if (endTime != null) {
-      remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;
+      remainingSeconds = endTime!.difference(DateTime.now()).inSeconds;  // NOTE: To save remaining time
     }
   }
 

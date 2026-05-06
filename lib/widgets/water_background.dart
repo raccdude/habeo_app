@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 enum WaterMode { fill, drain }
 
 class WaterBackground extends StatefulWidget {
-  final double progress;
+  final double progress;     // NOTE: How full the water is (0 → 1)
   final Color color;         // NOTE: To get theme color
-  final WaterMode mode;
+  final WaterMode mode;      // NOTE: Fill/Drain Animation
 
   const WaterBackground({super.key, required this.progress, required this.color, required this.mode});
 
@@ -16,14 +16,14 @@ class WaterBackground extends StatefulWidget {
 
 class _WaterBackgroundState extends State<WaterBackground>
     with SingleTickerProviderStateMixin {
-  late AnimationController controller;
+  late AnimationController controller;     // NOTE: Control wave animation
 
   @override
   void initState() {
     super.initState();
 
     controller = AnimationController(
-      vsync: this,
+      vsync: this,  // NOTE: Sync with screen refresh
       duration: const Duration(seconds: 2),
     )..repeat();
   }
@@ -37,12 +37,12 @@ class _WaterBackgroundState extends State<WaterBackground>
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: controller,
+      animation: controller,     // NOTE: Rebuild when animation updates
       builder: (_, _) {
         return CustomPaint(
           size: Size.infinite,
           painter: _WaterPainter(
-            wavePhase: controller.value * 2 * pi,
+            wavePhase: controller.value * 2 * pi,    // NOTE: To reanimate wave mmovement
             progress: widget.progress,
             color: widget.color,
             mode: widget.mode,

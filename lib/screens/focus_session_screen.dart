@@ -17,7 +17,7 @@ class FocusSessionScreen extends StatefulWidget {
 }
 
 class _FocusSessionScreenState extends State<FocusSessionScreen> {
-  final timerCtrlr = TimerController.instance; 
+  final timerCtrlr = TimerController.instance;                  // Singleton timer controller
   final taskCtrlr = TaskSelectionController.instance;
 
   bool sessionStarted = false;
@@ -37,16 +37,16 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
   Future<void> reloadSettings() async {
     await timerCtrlr.loadSettings();
     timerCtrlr.applyLatestSettings(); 
-    if (mounted) setState(() {});
+    if (mounted) setState(() {});       // NOTE: Rebuild UI if widget still exists
   }
 
   void startSession() async {
     setState(() {
-      sessionStarted = true;
+      sessionStarted = true;      // NOTE: Switches UI to focus session
     });
 
-    await timerCtrlr.loadSettings();    // NOTE: Get latest updated settings
-    timerCtrlr.applyLatestSettings();   //  NOTE: Always use latest config before starting timer
+    await timerCtrlr.loadSettings();      // NOTE: Get latest updated settings
+    timerCtrlr.applyLatestSettings();     //  NOTE: Always use latest config before starting timer
     timerCtrlr.resetFocus();
     taskCtrlr.startSession();
 
@@ -61,7 +61,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => BreakSessionScreen(isLong: longBreak),
+        builder: (_) => BreakSessionScreen(isLong: longBreak),     // NOTE: Navigate to break session screen
       ),
     ).then((_) {
       setState(() {
@@ -74,7 +74,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     timerCtrlr.pauseTimer();
 
     setState(() {
-      sessionStarted = false;
+      sessionStarted = false;    // NOTE: Return to start UI
     });
 
     if (timerCtrlr.isFocus) {
@@ -108,13 +108,13 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
 
 
   Future<void> openTaskDialog() async {
-    final theme = Theme.of(context);
+    final theme = Theme.of(context);       // NOTE: Get the theme from main.dart
     final primary = theme.colorScheme.primary;
 
     final result = await showDialog<List<Task>>(
       context: context,
       builder: (context) {
-        final allTasks = taskManager.tasks.where((t) => t.status != TaskStatus.completed).toList();
+        final allTasks = taskManager.tasks.where((t) => t.status != TaskStatus.completed).toList();    // NOTE: Filter tasks that are not yet completed
         List<Task> tempSelected = [];
 
         return StatefulBuilder(
@@ -137,11 +137,11 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
                   itemBuilder: (context, index) {
                     final task = allTasks[index];
                     final isCompleted = task.status == TaskStatus.completed;
-                    final isSelected = tempSelected.any((t) => t.id == task.id);
+                    final isSelected = tempSelected.any((t) => t.id == task.id);     // NOTE: Check if task is selected
 
                     return GestureDetector(
                         onTap: isCompleted ? null : () {        
-                              setStateDialog(() {       //  NOTE: This shows the uncompleted tasks
+                              setStateDialog(() {       //  NOTE: This shows the uncompleted selected tasks
                                 if (isSelected) {
                                   tempSelected.removeWhere((t) => t.id == task.id);
                                 } else {
@@ -169,7 +169,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
                           )] : [],
                         ),
 
-                        //  GREY OUT UNSELECTE TASKSS
+                        //  GREY OUT UNSELECTED TASKSS
                         child: AnimatedOpacity(
                           opacity: isSelected ? 1.0 : 0.4,
                           duration: Duration(milliseconds: 200),
@@ -201,7 +201,7 @@ class _FocusSessionScreenState extends State<FocusSessionScreen> {
     );
 
     if (result != null) {
-      taskCtrlr.setTasks(result);
+      taskCtrlr.setTasks(result);     // NOTE: Save selected tasks
     }
   }
 
