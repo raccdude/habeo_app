@@ -20,7 +20,7 @@ class _BreakSessionScreenState extends State<BreakSessionScreen> {
     super.initState();
     timerCtrlr.resetBreak(widget.isLong);
 
-    initBreak();
+    initBreak();    // NOTE: Start break timer
   }
 
   Future<void> initBreak() async {
@@ -29,7 +29,7 @@ class _BreakSessionScreenState extends State<BreakSessionScreen> {
     timerCtrlr.resetBreak(widget.isLong);
     timerCtrlr.startTimer(() {
       setState(() {});
-    }, skipBreak);
+    }, skipBreak);    // NOTE: When break has ended, goes back to focus session screen
   }
 
   void skipBreak() {
